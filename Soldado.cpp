@@ -6,34 +6,51 @@
 #include <QPainterPath>
 
 
-Soldado::Soldado(TipoSoldado tipoSoldado)
+Soldado::Soldado(TipoSoldado tipoSoldado, Dificultad dificultad)
     : EntidadJuego(QRectF(0, 0, 35, 45), VIDA_INICIAL),
-    tipo(tipoSoldado)
+    tipo(tipoSoldado),
+    dificultad(dificultad)
 {
     setBrush(Qt::red);
 
-    if (tipo == TipoSoldado::DISTANCIA){
+    if (tipo == TipoSoldado::DISTANCIA) {
         rangoDeteccion = 250;
         rangoAtaque = 180;
         tiempoEntreAtaques = 2.5;
 
-        hojaSprites.load(":/sprites/Momento_ll/sprites/SoldadoDistancia.png");
-
-        bool imagenCargada =
-            hojaSprites.load(":/sprites/Momento_ll/sprites/SoldadoDistancia.png");
+        hojaSprites.load(
+            ":/sprites/Momento_ll/sprites/SoldadoDistancia.png");
     }
     else {
         rangoDeteccion = 150;
         rangoAtaque = 45;
         tiempoEntreAtaques = 1.2;
 
-        hojaSprites.load(":/sprites/Momento_ll/sprites/Soldado.png");
-
-        if (hojaSprites.isNull())
-            qDebug() << "Error al cargar los sprites del soldado";
-        else
-            qDebug() << "Sprites del soldado cargados correctamente";
+        hojaSprites.load(
+            ":/sprites/Momento_ll/sprites/Soldado.png");
     }
+
+    switch (dificultad) {
+    case Dificultad::FACIL:
+        rangoDeteccion *= 0.8;
+        tiempoEntreAtaques *= 1.5;
+        break;
+
+    case Dificultad::NORMAL:
+        break;
+
+    case Dificultad::DIFICIL:
+        rangoDeteccion *= 1.2;
+        tiempoEntreAtaques *= 0.8;
+
+        if (tipo == TipoSoldado::DISTANCIA)
+            distanciaMinima = 110;
+
+        break;
+    }
+
+    if (hojaSprites.isNull())
+        qDebug() << "Error al cargar los sprites del soldado";
 }
 
 Soldado::~Soldado()
@@ -89,6 +106,7 @@ void Soldado::actualizarEstado(qreal deltaTiempo, Jugador *jugador)
             calcularDistanciaJugador(jugador);
 
         if (tipo == TipoSoldado::DISTANCIA &&
+            dificultad != Dificultad::FACIL &&
             distancia < distanciaMinima)
         {
             estado = EstadoSoldado::RETROCEDIENDO;
@@ -186,13 +204,11 @@ void Soldado::actualizarAnimacion(qreal deltaTiempo)
 
     int nuevaFila = 0;
 
-    if (estado == EstadoSoldado::PERSIGUIENDO ||
-        estado == EstadoSoldado::RETROCEDIENDO){
-        nuevaFila = 1;
-    }
-
-    else if (estado == EstadoSoldado::ATACANDO)
+    if (estado == EstadoSoldado::ATACANDO)
         nuevaFila = 2;
+
+    else if (desplazamientoActivo)
+        nuevaFila = 1;
 
     if (recibiendoDano)
         nuevaFila = 3;
@@ -332,31 +348,89 @@ qreal Soldado::obtenerDireccionJugador(
     return 0;
 }
 
-void Soldado::actualizarPersecucion(qreal deltaTiempo, const Jugador* jugador){
-    if (!jugador || estaDerrotado() || estaEnRetroceso())
+void Soldado::actualizarPersecucion(qreal deltaTiempo,
+                                    const Jugador* jugador)
+{
+    desplazamientoActivo = false;
+
+    if (!jugador || estaDerrotado() || estaEnRetroceso()
+        || deltaTiempo <= 0)
         return;
 
     const qreal velocidadPersecucion = 100;
     const qreal velocidadRetirada = 180;
 
-    qreal direccion = obtenerDireccionJugador(jugador);
+    const qreal direccion = obtenerDireccionJugador(jugador);
 
-    if (estado == EstadoSoldado::RETROCEDIENDO)
+    const bool retiradaDuranteRecuperacion =
+        dificultad == Dificultad::DIFICIL &&
+        tipo == TipoSoldado::DISTANCIA &&
+        estado == EstadoSoldado::RECUPERANDO &&
+        jugadorDetectado &&
+        calcularDistanciaJugador(jugador) < distanciaMinima;
+
+    if (estado == EstadoSoldado::RETROCEDIENDO ||
+        retiradaDuranteRecuperacion)
     {
-        qreal desplazamientoX =
+        const qreal desplazamientoX =
             -direccion * velocidadRetirada * deltaTiempo;
 
-        moverHorizontalSeguro(desplazamientoX);
+        desplazamientoActivo =
+            moverHorizontalSeguro(desplazamientoX);
+
+        if (desplazamientoActivo)
+        {
+            direccionVisual = -direccion;
+        }
+        else
+        {
+            if (direccion != 0)
+                direccionVisual = direccion;
+
+            if (estado == EstadoSoldado::RETROCEDIENDO)
+            {
+                const qreal distancia =
+                    calcularDistanciaJugador(jugador);
+
+                if (jugadorDetectado && distancia <= rangoAtaque)
+                {
+                    tiempoEstado = duracionAtaque;
+                    estado = EstadoSoldado::ATACANDO;
+                }
+                else
+                {
+                    estado = EstadoSoldado::VIGILANDO;
+                }
+            }
+        }
+
+        update();
         return;
     }
 
-    if (estado != EstadoSoldado::PERSIGUIENDO)
-        return;
+    const bool persecucionDuranteRecuperacion =
+        dificultad == Dificultad::DIFICIL &&
+        tipo == TipoSoldado::CUERPO_A_CUERPO &&
+        estado == EstadoSoldado::RECUPERANDO &&
+        jugadorDetectado;
 
-    qreal desplazamientoX =
+    if (estado != EstadoSoldado::PERSIGUIENDO &&
+        !persecucionDuranteRecuperacion)
+    {
+        return;
+    }
+
+    if (persecucionDuranteRecuperacion &&
+        calcularDistanciaJugador(jugador) <= rangoAtaque)
+    {
+        return;
+    }
+
+    const qreal desplazamientoX =
         direccion * velocidadPersecucion * deltaTiempo;
 
-    moverHorizontalSeguro(desplazamientoX);
+    desplazamientoActivo =
+        moverHorizontalSeguro(desplazamientoX);
 }
 
 void Soldado::paint(QPainter *painter,

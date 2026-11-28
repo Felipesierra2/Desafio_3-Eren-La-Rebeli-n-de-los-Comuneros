@@ -6,6 +6,12 @@
 #include "EntidadJuego.h"
 #include "Jugador.h"
 
+enum class Dificultad {
+    FACIL,
+    NORMAL,
+    DIFICIL
+};
+
 enum class TipoSoldado {
     DISTANCIA,
     CUERPO_A_CUERPO
@@ -32,6 +38,7 @@ private:
     static constexpr int VIDA_INICIAL = 3;
 
     TipoSoldado tipo;
+    Dificultad dificultad;
     EstadoSoldado estado = EstadoSoldado::VIGILANDO;
 
     qreal rangoDeteccion = 150;
@@ -52,6 +59,7 @@ private:
     int filaAnimacion = 0;
 
     bool jugadorDetectado = false;
+    bool desplazamientoActivo = false;
     bool recibiendoDano = false;
 
     qreal tiempoReaccionDano = 0;
@@ -66,7 +74,7 @@ private:
         const Jugador* jugador) const;
 
 public:
-    Soldado(TipoSoldado tipoSoldado);
+    Soldado(TipoSoldado tipoSoldado, Dificultad dificultad);
     ~Soldado() override;
 
     void detectarJugador(const Jugador* jugador);

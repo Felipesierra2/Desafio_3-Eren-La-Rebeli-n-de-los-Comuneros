@@ -32,7 +32,7 @@ protected:
 
     int vidaMaxima;
 
-    void moverHorizontalSeguro(qreal desplazamientoX);
+    bool moverHorizontalSeguro(qreal desplazamientoX);
 
     bool estaEnRetroceso() const;
 

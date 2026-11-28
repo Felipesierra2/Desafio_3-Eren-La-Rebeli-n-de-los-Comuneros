@@ -367,7 +367,7 @@ void Juego::actualizarCamara()
 
 void Juego::crearSoldado(TipoSoldado tipo, qreal x, qreal y)
 {
-    Soldado* soldado = new Soldado(tipo);
+    Soldado* soldado = new Soldado(tipo, dificultadActual);
 
     soldado->setPos(x, y);
     soldado->establecerColumnasEscenario(columnas);

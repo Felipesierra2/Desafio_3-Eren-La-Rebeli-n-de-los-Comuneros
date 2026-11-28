@@ -96,10 +96,10 @@ void EntidadJuego::actualizar(qreal deltaTiempo)
     }
 }
 
-void EntidadJuego::moverHorizontalSeguro(qreal desplazamientoX)
+bool EntidadJuego::moverHorizontalSeguro(qreal desplazamientoX)
 {
     if (!scene() || desplazamientoX == 0)
-        return;
+        return false;
 
     const QRectF limitesEscena = scene()->sceneRect();
     const QRectF limitesEntidad = mapRectToScene(rect());
@@ -152,7 +152,12 @@ void EntidadJuego::moverHorizontalSeguro(qreal desplazamientoX)
         }
     }
 
+    if (qFuzzyIsNull(desplazamientoX))
+        return false;
+
     moveBy(desplazamientoX, 0);
+
+    return true;
 }
 
 void EntidadJuego::establecerColumnasEscenario(

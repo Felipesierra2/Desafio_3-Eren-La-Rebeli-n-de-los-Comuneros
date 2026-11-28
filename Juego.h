@@ -2,6 +2,7 @@
 #define JUEGO_H
 
 #include "PlataformaMovil.h"
+#include "Soldado.h"
 #include <QGraphicsView>
 #include <QElapsedTimer>
 #include <vector>
@@ -20,12 +21,12 @@ class Juego : public QGraphicsView
 {
 public:
     explicit Juego(QWidget *parent = nullptr);
-
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
 
 private:
+    Dificultad dificultadActual = Dificultad::DIFICIL;
     void actualizarJuego();
 
     void construirNivel1();
