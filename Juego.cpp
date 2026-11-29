@@ -33,7 +33,7 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-    construirNivel1();
+    construirNivelActual();
     actualizarCamara();
 
     setFocusPolicy(Qt::StrongFocus);
@@ -534,7 +534,7 @@ void Juego::reiniciarNivel()
     nivelCompletado = false;
     partidaTerminada = false;
 
-    construirNivel1();
+    construirNivelActual();
 
     actualizarCamara();
 
@@ -542,4 +542,14 @@ void Juego::reiniciarNivel()
 
     reloj.restart();
     temporizador->start();
+}
+
+void Juego::construirNivelActual()
+{
+    switch (nivelActual)
+    {
+    case 1:
+        construirNivel1();
+        break;
+    }
 }

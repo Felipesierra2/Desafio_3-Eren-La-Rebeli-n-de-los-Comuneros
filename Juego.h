@@ -28,6 +28,9 @@ protected:
 
 private:
     const Dificultad dificultadActual;
+    int nivelActual = 1;
+
+    void construirNivelActual();
     void actualizarJuego();
 
     void construirNivel1();

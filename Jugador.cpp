@@ -12,7 +12,7 @@
 Jugador::Jugador(QGraphicsItem *parent)
     : QGraphicsRectItem(parent)
 {
-    setRect(0, 0, 35, 45);
+    setRect(0, 0, 18, 45);
 
     if (!hojaSprites.load(":/sprites/Momento_ll/sprites/Eren.png"))
     {
@@ -49,6 +49,7 @@ void Jugador::movimientoHorizontal(qreal desplazamientoX,
 
     if (desplazamientoX > 0)
         mirandoDerecha = true;
+
     else if (desplazamientoX < 0)
         mirandoDerecha = false;
 
@@ -84,8 +85,24 @@ void Jugador::movimientoHorizontal(qreal desplazamientoX,
 
             if (limitesEren.intersects(limitesColumna))
             {
-                nuevaX = pos().x();
-                break;
+                const QRectF cuerpoActual = obtenerCuerpoFisico();
+
+                const qreal distanciaActual = qAbs(
+                    cuerpoActual.center().x() -
+                    limitesColumna.center().x()
+                    );
+
+                const qreal distanciaNueva = qAbs(
+                    limitesEren.center().x() -
+                    limitesColumna.center().x()
+                    );
+
+                if (!cuerpoActual.intersects(limitesColumna) ||
+                    distanciaNueva <= distanciaActual)
+                {
+                    nuevaX = pos().x();
+                    break;
+                }
             }
         }
     }
@@ -164,9 +181,11 @@ void Jugador::buscarSuperficieAterrizaje(
     qreal yAnterior,
     qreal yFinal,
     QGraphicsRectItem*& mejorSuperficie,
-    qreal& menorFraccion) const
+    qreal& menorFraccion,
+    bool superficieSolida) const
 {
     const QRectF cuerpo = mapRectToScene(rect());
+    const qreal centroEren = cuerpo.center().x();
 
     const qreal piesAnteriores = yAnterior + rect().height();
     const qreal piesFinales = yFinal + rect().height();
@@ -179,11 +198,14 @@ void Jugador::buscarSuperficieAterrizaje(
         const QRectF limites =
             superficie->mapRectToScene(superficie->rect());
 
-        if (cuerpo.right() <= limites.left() ||
-            cuerpo.left() >= limites.right())
-        {
+        const bool tieneApoyo = superficieSolida
+                                    ? cuerpo.right() > limites.left() &&
+                                          cuerpo.left() < limites.right()
+                                    : centroEren >= limites.left() &&
+                                          centroEren <= limites.right();
+
+        if (!tieneApoyo)
             continue;
-        }
 
         const qreal altura = limites.top();
         qreal alturaAnterior = altura;
@@ -239,12 +261,12 @@ void Jugador::actualizarCaida(qreal deltaTiempo)
         if (plataformas)
             buscarSuperficieAterrizaje(
                 *plataformas, yAnterior, yFinal,
-                mejorSuperficie, menorFraccion);
+                mejorSuperficie, menorFraccion, false);
 
         if (columnas)
             buscarSuperficieAterrizaje(
                 *columnas, yAnterior, yFinal,
-                mejorSuperficie, menorFraccion);
+                mejorSuperficie, menorFraccion, true);
 
         if (mejorSuperficie)
         {
@@ -285,7 +307,8 @@ void Jugador::atacar()
     soldadosGolpeados.clear();
 }
 
-void Jugador::actualizarMovimiento(qreal deltaTiempo){
+void Jugador::actualizarMovimiento(qreal deltaTiempo)
+{
     if (!scene())
         return;
 
@@ -310,10 +333,18 @@ void Jugador::actualizarMovimiento(qreal deltaTiempo){
 
             const QRectF cuerpo = obtenerCuerpoFisico();
 
-            const qreal izquierdaEren = cuerpo.left();
-            const qreal derechaEren = cuerpo.right();
+            // Identificar si estamos sobre una columna.
+            const bool superficieSolida = columnas &&
+                                          std::find(columnas->begin(),
+                                                    columnas->end(),
+                                                    plataformaActual) != columnas->end();
 
-            bool sigueSobrePlataforma = derechaEren > limitesPlataforma.left() && izquierdaEren < limitesPlataforma.right();
+            // Determinar si Eren conserva el apoyo.
+            const bool sigueSobrePlataforma = superficieSolida
+                                                  ? cuerpo.right() > limitesPlataforma.left() &&
+                                                        cuerpo.left() < limitesPlataforma.right()
+                                                  : cuerpo.center().x() >= limitesPlataforma.left() &&
+                                                        cuerpo.center().x() <= limitesPlataforma.right();
 
             if (!sigueSobrePlataforma) {
                 yInicial = pos().y();
@@ -322,7 +353,8 @@ void Jugador::actualizarMovimiento(qreal deltaTiempo){
                 cambiarEstado(CAYENDO);
             }
             else {
-                PlataformaMovil* plataformaMovil = dynamic_cast<PlataformaMovil*>(plataformaActual);
+                PlataformaMovil* plataformaMovil =
+                    dynamic_cast<PlataformaMovil*>(plataformaActual);
 
                 if (plataformaMovil) {
                     setY(pos().y() +
@@ -343,8 +375,8 @@ void Jugador::actualizarMovimiento(qreal deltaTiempo){
 
 QRectF Jugador::calcularAreaAtaque() const
 {
-    const qreal anchoAtaque = 45;
-    const qreal altoAtaque = 35;
+    const qreal anchoAtaque = transformado ? 90 : 45;
+    const qreal altoAtaque = transformado ? 70 : 35;
 
     const QRectF cuerpo = mapRectToScene(rect());
 
@@ -392,6 +424,13 @@ void Jugador::actualizarAtaque(qreal deltaTiempo)
         scene()->items(areaAtaque,
                        Qt::IntersectsItemBoundingRect);
 
+    const int dano = transformado ? 3 : 1;
+
+    const qreal magnitudImpulso = transformado ? 600 : 300;
+
+    const qreal impulso =
+        mirandoDerecha ? magnitudImpulso : -magnitudImpulso;
+
     for (QGraphicsItem* elemento : elementos)
     {
         Soldado* soldado =
@@ -409,10 +448,7 @@ void Jugador::actualizarAtaque(qreal deltaTiempo)
         if (!areaAtaque.intersects(cuerpoSoldado))
             continue;
 
-        const qreal impulso =
-            mirandoDerecha ? 300 : -300;
-
-        soldado->recibirDano(1, impulso);
+        soldado->recibirDano(dano, impulso);
 
         soldadosGolpeados.append(soldado);
     }
@@ -430,8 +466,16 @@ void Jugador::recibirDano(int cantidad, qreal direccion)
 
     vida -= cantidad;
 
-    if (vida < 0)
+    if (vida <= 0)
+    {
+        if (!transformado)
+        {
+            transformarEnTitan();
+            return;
+        }
+
         vida = 0;
+    }
 
     invulnerable = true;
 
@@ -444,8 +488,9 @@ void Jugador::recibirDano(int cantidad, qreal direccion)
 
     tiempoInvulnerabilidad = DURACION_INVULNERABILIDAD;
 
-    const qreal FUERZA_RETROCESO = 350;
-    velocidadRetroceso = direccion * FUERZA_RETROCESO;
+    const qreal fuerzaRetroceso = transformado ? 150 : 350;
+
+    velocidadRetroceso = direccion * fuerzaRetroceso;
 
     qDebug() << "Vida de Eren:" << vida;
 }
@@ -663,4 +708,66 @@ bool Jugador::animacionMuerteFinalizada() const
            animacionActual == AnimacionJugador::MORIR &&
            fotogramaActual == FOTOGRAMAS_POR_FILA - 1 &&
            tiempoAnimacion >= DURACION_FOTOGRAMA_MUERTE;
+}
+
+void Jugador::transformarEnTitan()
+{
+    transformado = true;
+
+    vida = VIDA_MAXIMA_TITAN;
+
+    ampliarCuerpoTitan();
+
+    atacando = false;
+    tiempoAtaque = 0;
+
+    soldadosGolpeados.clear();
+
+    velocidadRetroceso = 0;
+
+    invulnerable = true;
+    tiempoInvulnerabilidad = DURACION_INVULNERABILIDAD;
+
+    animacionActual = AnimacionJugador::REPOSO;
+    fotogramaActual = 0;
+    tiempoAnimacion = 0;
+
+    update();
+
+    qDebug() << "¡Eren se ha transformado en titan!";
+    qDebug() << "Vida del titan:" << vida;
+}
+
+void Jugador::ampliarCuerpoTitan()
+{
+    constexpr qreal ANCHO_TITAN = 36;
+    constexpr qreal ALTO_TITAN = 90;
+
+    const qreal diferenciaAncho =
+        ANCHO_TITAN - rect().width();
+
+    const qreal diferenciaAlto =
+        ALTO_TITAN - rect().height();
+
+    qreal nuevaX = pos().x() - diferenciaAncho / 2;
+    const qreal nuevaY = pos().y() - diferenciaAlto;
+
+    if (scene())
+    {
+        const QRectF limites = scene()->sceneRect();
+
+        nuevaX = qBound(
+            limites.left(),
+            nuevaX,
+            limites.right() - ANCHO_TITAN
+            );
+    }
+
+    setRect(0, 0, ANCHO_TITAN, ALTO_TITAN);
+
+    setPos(nuevaX, nuevaY);
+
+    yInicial -= diferenciaAlto;
+
+    update();
 }

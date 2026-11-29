@@ -60,7 +60,8 @@ private:
         qreal yAnterior,
         qreal yFinal,
         QGraphicsRectItem*& mejorSuperficie,
-        qreal& menorFraccion) const;
+        qreal& menorFraccion,
+        bool superficieSolida) const;
 
     bool estaEnElAire() const;
     bool estaEnElSuelo() const;
@@ -75,8 +76,14 @@ private:
     void actualizarCaida(qreal deltaTiempo);
     void cambiarEstado(EstadoJugador nuevoEstado);
 
-    int vida = 5;
     static constexpr int VIDA_MAXIMA = 5;
+    static constexpr int VIDA_MAXIMA_TITAN = 10;
+
+    int vida = VIDA_MAXIMA;
+
+    bool transformado = false;
+
+    void transformarEnTitan();
 
     qreal tiempoInvulnerabilidad = 0;
     static constexpr qreal DURACION_INVULNERABILIDAD = 1.0;
@@ -88,6 +95,7 @@ private:
         QWidget *widget
         ) override;
     void actualizarAnimacion(qreal deltaTiempo);
+    void ampliarCuerpoTitan();
 
 public:
     explicit Jugador(QGraphicsItem *parent = nullptr);
