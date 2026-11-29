@@ -10,7 +10,8 @@
 
 PlataformaMovil::PlataformaMovil(qreal x, qreal y,
                                  qreal ancho, qreal alto,
-                                 qreal amplitud, qreal periodo)
+                                 qreal amplitud, qreal periodo,
+                                 bool usarTextura)
     : QGraphicsRectItem(0, 0, ancho, alto),
     posicionEquilibrioY(y),
     amplitud(amplitud),
@@ -21,6 +22,12 @@ PlataformaMovil::PlataformaMovil(qreal x, qreal y,
     setPos(x, y);
     setBrush(QColor(180, 130, 70));
     setPen(Qt::NoPen);
+
+    if (!usarTextura)
+    {
+        setBrush(QColor(190, 65, 55));
+        return;
+    }
 
     const QPixmap textura(
         ":/escenarios/Momento_ll/escenarios/plataforma.png"

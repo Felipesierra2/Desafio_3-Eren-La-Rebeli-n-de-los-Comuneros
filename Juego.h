@@ -81,6 +81,11 @@ private:
     void reiniciarNivel();
     void drawBackground(QPainter* painter,
                         const QRectF& rect) override;
+    void crearObstaculoMovil(qreal x, qreal y,
+                             qreal ancho, qreal alto,
+                             qreal amplitud, qreal periodo);
+
+    void actualizarObstaculosMoviles(qreal deltaTiempo);
 
     bool izquierdaPresionada = false;
     bool derechaPresionada = false;
@@ -109,6 +114,7 @@ private:
     QVector<Soldado*> soldados;
     QTimer *temporizador;
     std::vector<Proyectil*> proyectiles;
+    std::vector<PlataformaMovil*> obstaculosMoviles;
     PersonajeNoJugable* galan = nullptr;
     GestorAudio gestorAudio;
 

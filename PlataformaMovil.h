@@ -14,7 +14,8 @@ private:
 public:
     PlataformaMovil(qreal x, qreal y,
                     qreal ancho, qreal alto,
-                    qreal amplitud, qreal periodo);
+                    qreal amplitud, qreal periodo,
+                    bool usarTextura = true);
 
     void actualizar(qreal deltaTiempo);
 

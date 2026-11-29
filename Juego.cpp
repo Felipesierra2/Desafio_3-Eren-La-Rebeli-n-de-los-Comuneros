@@ -482,6 +482,12 @@ void Juego::construirNivel2(){
 
     crearColumna(240, 100, 560, 35);
 
+    crearObstaculoMovil(380, 380, 45, 25, 20, 2.0);
+
+    crearObstaculoMovil(300, 270, 45, 25, 20, 2.8);
+
+    crearObstaculoMovil(440, 160, 45, 25, 20, 1.5);
+
     actualizarCamara();
 }
 
@@ -510,6 +516,16 @@ void Juego::actualizarNivel2(qreal deltaTiempo)
     }
 
     actualizarMovimientoCenital(deltaTiempo);
+    actualizarObstaculosMoviles(deltaTiempo);
+
+    for (PlataformaMovil* obstaculo : obstaculosMoviles)
+    {
+        if (jugadorCenital->collidesWithItem(obstaculo))
+        {
+            gestionarDerrota();
+            return;
+        }
+    }
 
     if (jugadorCenital->collidesWithItem(metaNivel2))
     {
@@ -752,10 +768,20 @@ void Juego::gestionarDerrota()
     }
     else
     {
-        mensaje.setText(
-            "¡Se ha agotado el tiempo!\n\n"
-            "No conseguiste llegar a Zipaquirá."
-            );
+        if (tiempoRestante <= 0)
+        {
+            mensaje.setText(
+                "¡Se ha agotado el tiempo!\n\n"
+                "No conseguiste llegar a Zipaquirá."
+                );
+        }
+        else
+        {
+            mensaje.setText(
+                "¡Eren ha sido interceptado!\n\n"
+                "Debes esquivar los obstáculos."
+                );
+        }
     }
 
     QPushButton* botonReintentar = mensaje.addButton(
@@ -790,6 +816,7 @@ void Juego::limpiarNivel()
     abajoPresionada = false;
 
     escena->clear();
+    obstaculosMoviles.clear();
 
     soldados.clear();
     proyectiles.clear();
@@ -1077,4 +1104,25 @@ void Juego::avanzarNivel()
     nivelActual = 2;
 
     reiniciarNivel();
+}
+
+void Juego::crearObstaculoMovil(qreal x, qreal y,
+                                qreal ancho, qreal alto,
+                                qreal amplitud, qreal periodo)
+{
+    PlataformaMovil* obstaculo = new PlataformaMovil(
+        x, y, ancho, alto,
+        amplitud, periodo, false
+        );
+
+    escena->addItem(obstaculo);
+    obstaculosMoviles.push_back(obstaculo);
+}
+
+void Juego::actualizarObstaculosMoviles(qreal deltaTiempo)
+{
+    for (PlataformaMovil* obstaculo : obstaculosMoviles)
+    {
+        obstaculo->actualizar(deltaTiempo);
+    }
 }
