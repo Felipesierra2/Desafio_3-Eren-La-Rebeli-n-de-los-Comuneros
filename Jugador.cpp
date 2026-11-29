@@ -718,6 +718,17 @@ void Jugador::transformarEnTitan()
 
     ampliarCuerpoTitan();
 
+    const QPixmap spritesTitan(
+        ":/sprites/Momento_ll/sprites/ErenTitan.png"
+        );
+
+    if (!spritesTitan.isNull()) {
+        hojaSprites = spritesTitan;
+    }
+    else {
+        qWarning() << "No se pudo cargar la hoja de sprites del titan";
+    }
+
     atacando = false;
     tiempoAtaque = 0;
 

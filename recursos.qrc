@@ -8,4 +8,7 @@
     <qresource prefix="/sprites">
         <file>Momento_ll/sprites/Eren.png</file>
     </qresource>
+    <qresource prefix="/sprites">
+        <file>Momento_ll/sprites/ErenTitan.png</file>
+    </qresource>
 </RCC>
