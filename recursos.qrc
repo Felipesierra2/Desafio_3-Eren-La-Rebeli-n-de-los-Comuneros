@@ -11,4 +11,16 @@
     <qresource prefix="/sprites">
         <file>Momento_ll/sprites/ErenTitan.png</file>
     </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/fondoNivel1.png</file>
+    </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/Caja.png</file>
+    </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/muro.png</file>
+    </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/plataforma.png</file>
+    </qresource>
 </RCC>

@@ -12,6 +12,8 @@
 #include <QDebug>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QPainter>
+#include <QGraphicsPixmapItem>
 
 Juego::Juego(Dificultad dificultad, QWidget *parent)
     : QGraphicsView(parent),
@@ -29,6 +31,27 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
 
     setRenderHint(QPainter::Antialiasing);
     setBackgroundBrush(QBrush(QColor(28, 32, 45)));
+
+    fondoNivel1.load(
+        ":/escenarios/Momento_ll/escenarios/fondoNivel1.png"
+        );
+
+    texturaCaja.load(
+        ":/escenarios/Momento_ll/escenarios/Caja.png"
+        );
+
+    texturaMuro.load(
+        ":/escenarios/Momento_ll/escenarios/muro.png"
+        );
+
+    if (texturaMuro.isNull())
+        qWarning() << "No se pudo cargar la textura del muro";
+
+    if (fondoNivel1.isNull())
+        qWarning() << "No se pudo cargar el fondo del nivel 1";
+
+    if (texturaCaja.isNull())
+        qWarning() << "No se pudo cargar la textura de la caja";
 
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -279,6 +302,8 @@ void Juego::construirNivel1()
         ANCHO_NIVEL1, ALTO_VISTA - ALTURA_PISO
         );
 
+    plataformas.back()->setBrush(QBrush(Qt::NoBrush));
+
     construirZonaSocorro();
     construirZonaResistencia();
     construirZonaObstaculos();
@@ -385,13 +410,35 @@ void Juego::crearPlataforma(qreal x, qreal y,
 void Juego::crearColumna(qreal x, qreal y,
                          qreal ancho, qreal alto)
 {
-    columnas.push_back(
-        escena->addRect(
-            x, y, ancho, alto,
-            QPen(Qt::NoPen),
-            QBrush(QColor(130, 130, 130))
-            )
+    QGraphicsRectItem* columna = escena->addRect(
+        x, y, ancho, alto,
+        QPen(Qt::NoPen),
+        QBrush(QColor(130, 130, 130))
         );
+
+    const QPixmap& textura =
+        (ancho <= 40 && alto <= 40)
+            ? texturaCaja
+            : texturaMuro;
+
+    if (!textura.isNull())
+    {
+        QGraphicsPixmapItem* imagen =
+            new QGraphicsPixmapItem(
+                textura.scaled(
+                    qRound(ancho),
+                    qRound(alto),
+                    Qt::IgnoreAspectRatio,
+                    Qt::FastTransformation
+                    ),
+                columna
+                );
+
+        imagen->setPos(x, y);
+        columna->setBrush(QBrush(Qt::NoBrush));
+    }
+
+    columnas.push_back(columna);
 }
 
 bool Juego::jugadorCercaDeGalan() const{
@@ -697,3 +744,28 @@ void Juego::generarOleada(int cantidadCuerpoACuerpo,
              << cantidadCuerpoACuerpo + cantidadDistancia
              << "soldados";
 }
+
+void Juego::drawBackground(QPainter* painter,
+                           const QRectF& rect)
+{
+    if (nivelActual != 1 || fondoNivel1.isNull())
+    {
+        QGraphicsView::drawBackground(painter, rect);
+        return;
+    }
+
+    painter->save();
+
+    painter->setRenderHint(
+        QPainter::SmoothPixmapTransform, false
+        );
+
+    painter->drawTiledPixmap(
+        rect,
+        fondoNivel1,
+        rect.topLeft()
+        );
+
+    painter->restore();
+}
+

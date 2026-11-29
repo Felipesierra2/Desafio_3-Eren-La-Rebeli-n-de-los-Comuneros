@@ -2,6 +2,9 @@
 #include <qbrush.h>
 #include <QtMath>
 #include <QPen>
+#include <QPixmap>
+#include <QGraphicsPixmapItem>
+#include <QDebug>
 
 
 
@@ -18,6 +21,31 @@ PlataformaMovil::PlataformaMovil(qreal x, qreal y,
     setPos(x, y);
     setBrush(QColor(180, 130, 70));
     setPen(Qt::NoPen);
+
+    const QPixmap textura(
+        ":/escenarios/Momento_ll/escenarios/plataforma.png"
+        );
+
+    if (!textura.isNull())
+    {
+        QGraphicsPixmapItem* imagen =
+            new QGraphicsPixmapItem(
+                textura.scaled(
+                    qRound(ancho),
+                    qRound(alto),
+                    Qt::IgnoreAspectRatio,
+                    Qt::FastTransformation
+                    ),
+                this
+                );
+
+        imagen->setPos(0, 0);
+        setBrush(QBrush(Qt::NoBrush));
+    }
+    else
+    {
+        qWarning() << "No se pudo cargar la textura de la plataforma";
+    }
 }
 
 void PlataformaMovil::actualizar(qreal deltaTiempo)

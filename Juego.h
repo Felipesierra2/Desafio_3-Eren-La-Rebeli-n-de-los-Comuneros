@@ -3,8 +3,10 @@
 
 #include "PlataformaMovil.h"
 #include "Soldado.h"
+
 #include <QGraphicsView>
 #include <QElapsedTimer>
+#include <QPixmap>
 #include <vector>
 
 enum class TipoSoldado;
@@ -75,6 +77,8 @@ private:
     void gestionarDerrota();
     void limpiarNivel();
     void reiniciarNivel();
+    void drawBackground(QPainter* painter,
+                        const QRectF& rect) override;
 
     bool izquierdaPresionada = false;
     bool derechaPresionada = false;
@@ -83,6 +87,10 @@ private:
     bool partidaTerminada = false;
     bool arribaPresionada = false;
     bool abajoPresionada = false;
+
+    QPixmap fondoNivel1;
+    QPixmap texturaCaja;
+    QPixmap texturaMuro;
 
     QGraphicsRectItem* jugadorCenital = nullptr;
     QGraphicsRectItem* metaNivel2 = nullptr;
