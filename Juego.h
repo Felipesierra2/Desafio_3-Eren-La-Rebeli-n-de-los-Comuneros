@@ -20,13 +20,14 @@ class PersonajeNoJugable;
 class Juego : public QGraphicsView
 {
 public:
-    explicit Juego(QWidget *parent = nullptr);
+    explicit Juego(Dificultad dificultad,
+                   QWidget *parent = nullptr);
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
 
 private:
-    Dificultad dificultadActual = Dificultad::DIFICIL;
+    const Dificultad dificultadActual;
     void actualizarJuego();
 
     void construirNivel1();

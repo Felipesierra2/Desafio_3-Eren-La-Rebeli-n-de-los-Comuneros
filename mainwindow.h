@@ -1,12 +1,11 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
-#include "Juego.h"
 
+#include "Juego.h"
 #include <QMainWindow>
 
-
-class QLabel;
-class QPushButton;
+class QStackedWidget;
+class QComboBox;
 
 class MainWindow : public QMainWindow
 {
@@ -17,10 +16,12 @@ public:
     ~MainWindow();
 
 private:
-    QLabel *texto;
-    QPushButton *boton;
-    QPushButton *botonSalir;
-    Juego* juego;
+    QStackedWidget* paginas;
+    QComboBox* selectorDificultad;
+    Juego* juego = nullptr;
+
+    void construirMenu();
+    void iniciarPartida();
 };
 
 #endif

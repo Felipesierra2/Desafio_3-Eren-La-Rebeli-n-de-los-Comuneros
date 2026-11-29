@@ -13,12 +13,14 @@
 #include <QMessageBox>
 #include <QPushButton>
 
-Juego::Juego(QWidget *parent)
+Juego::Juego(Dificultad dificultad, QWidget *parent)
     : QGraphicsView(parent),
+    dificultadActual(dificultad),
     escena(new QGraphicsScene(this)),
     temporizador(new QTimer(this))
 {
     setWindowTitle("Rebelion de los Comuneros");
+
     setSizePolicy(QSizePolicy::Expanding,
                   QSizePolicy::Expanding);
 
