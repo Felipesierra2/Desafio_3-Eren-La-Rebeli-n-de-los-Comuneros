@@ -120,8 +120,10 @@ public:
 
     void recibirDano(int cantidad, qreal direccion);
     int obtenerVida() const;
+
     bool estaDerrotado() const;
     bool animacionMuerteFinalizada() const;
+    bool esTitan() const;
 
     QRectF obtenerCuerpoFisico() const;
     QRectF boundingRect() const override;

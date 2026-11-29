@@ -27,6 +27,17 @@ protected:
     void keyReleaseEvent(QKeyEvent *event) override;
 
 private:
+    enum class EstadoEmboscada {
+        ESPERANDO,
+        PRIMERA_OLEADA,
+        SEGUNDA_OLEADA,
+        COMANDANTE,
+        SUPERADA
+    };
+
+    EstadoEmboscada estadoEmboscada =
+        EstadoEmboscada::ESPERANDO;
+
     const Dificultad dificultadActual;
     int nivelActual = 1;
 
@@ -34,17 +45,23 @@ private:
     void actualizarJuego();
 
     void construirNivel1();
+    void construirNivel2();
+
+    void actualizarNivel1(qreal deltaTiempo);
+    void actualizarNivel2(qreal deltaTiempo);
+
+    void actualizarMovimientoCenital(qreal deltaTiempo);
+    void avanzarNivel();
+
     void construirZonaSocorro();
     void construirZonaResistencia();
     void construirZonaObstaculos();
     void construirZonaEncuentro();
 
     void actualizarHorda();
-    void generarHorda();
 
-    bool hordaGenerada = false;
-
-    static constexpr qreal POSICION_EMBOSCADA = 2650;
+    void generarOleada(int cantidadCuerpoACuerpo,
+                       int cantidadDistancia);
 
     void actualizarCamara();
     void crearSoldado(TipoSoldado tipo, qreal x, qreal y);
@@ -64,7 +81,11 @@ private:
     bool jugadorCercaDeGalan() const;
     bool nivelCompletado = false;
     bool partidaTerminada = false;
+    bool arribaPresionada = false;
+    bool abajoPresionada = false;
 
+    QGraphicsRectItem* jugadorCenital = nullptr;
+    QGraphicsRectItem* metaNivel2 = nullptr;
     QElapsedTimer reloj;
     QGraphicsScene *escena;
     std::vector<QGraphicsRectItem*> plataformas;
@@ -74,13 +95,19 @@ private:
     QVector<Soldado*> soldados;
     QTimer *temporizador;
     std::vector<Proyectil*> proyectiles;
-
     PersonajeNoJugable* galan = nullptr;
+
+    qreal tiempoRestante = 0;
+
+    static constexpr qreal POSICION_EMBOSCADA = 2650;
+    static constexpr qreal DURACION_NIVEL2 = 90.0;
+    static constexpr qreal VELOCIDAD_CENITAL = 150.0;
 
     static constexpr int ANCHO_VISTA = 800;
     static constexpr int ALTO_VISTA = 600;
-    static constexpr int ANCHO_NIVEL1 = 3200;
+    static constexpr int ANCHO_NIVEL1 = 4000;
     static constexpr int ALTURA_PISO = 560;
+
 };
 
 #endif // JUEGO_H

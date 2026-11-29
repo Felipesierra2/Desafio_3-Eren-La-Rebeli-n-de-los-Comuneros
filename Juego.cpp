@@ -338,11 +338,12 @@ void Juego::construirZonaObstaculos(){
 
 void Juego::construirZonaEncuentro()
 {
-    crearColumna(2590, ALTURA_PISO - 35, 40, 35);
-
     galan = new PersonajeNoJugable();
 
-    galan->setPos(3100, ALTURA_PISO - 45);
+    galan->setPos(
+        ANCHO_NIVEL1 - 100,
+        ALTURA_PISO - 45
+        );
 
     escena->addItem(galan);
 }
@@ -419,15 +420,27 @@ bool Juego::jugadorCercaDeGalan() const{
 void Juego::interactuarConGalan()
 {
     if (nivelCompletado ||
-        !jugadorCercaDeGalan() || jugador->estaDerrotado())
+        !jugadorCercaDeGalan() ||
+        jugador->obtenerVida() <= 0)
+    {
         return;
+    }
+
+    if (estadoEmboscada != EstadoEmboscada::SUPERADA)
+    {
+        qDebug() << "Debes superar la emboscada "
+                    "antes de reunirte con Galan";
+        return;
+    }
 
     temporizador->stop();
 
     QMessageBox::information(
         this,
         "El encuentro con Galán",
-        "Eren: He venido a luchar por la libertad.\n\n"
+        "Galán: He sido testigo de tu poder.\n\n"
+        "Eren: Mientras exista la opresión, "
+        "seguiré luchando por la libertad.\n\n"
         "Galán: Nuestra lucha apenas comienza. "
         "Debemos llegar a Zipaquirá."
         );
@@ -516,7 +529,7 @@ void Juego::limpiarNivel()
     jugador = nullptr;
     plataformaMovil = nullptr;
     galan = nullptr;
-    hordaGenerada = false;
+    estadoEmboscada = EstadoEmboscada::ESPERANDO;
 }
 
 void Juego::reiniciarNivel()
@@ -546,32 +559,127 @@ void Juego::construirNivelActual()
     }
 }
 
-void Juego::generarHorda()
+void Juego::actualizarHorda()
 {
-    int cantidadCuerpoACuerpo = 3;
-    int cantidadDistancia = 2;
-
-    switch (dificultadActual)
+    if (nivelActual != 1 ||
+        !jugador ||
+        jugador->obtenerVida() <= 0)
     {
-    case Dificultad::FACIL:
-        cantidadCuerpoACuerpo = 2;
-        cantidadDistancia = 1;
-        break;
-
-    case Dificultad::NORMAL:
-        break;
-
-    case Dificultad::DIFICIL:
-        cantidadCuerpoACuerpo = 4;
-        cantidadDistancia = 3;
-        break;
+        return;
     }
 
+    switch (estadoEmboscada)
+    {
+    case EstadoEmboscada::ESPERANDO:
+
+        if (jugador->obtenerCuerpoFisico().center().x()
+            >= POSICION_EMBOSCADA)
+        {
+            int cantidad = 4;
+
+            if (dificultadActual == Dificultad::FACIL)
+                cantidad = 3;
+
+            else if (dificultadActual == Dificultad::DIFICIL)
+                cantidad = 5;
+
+            generarOleada(cantidad, 0);
+
+            estadoEmboscada =
+                EstadoEmboscada::PRIMERA_OLEADA;
+
+            qDebug() << "Primera oleada";
+        }
+
+        break;
+
+    case EstadoEmboscada::PRIMERA_OLEADA:
+
+        if (soldados.isEmpty())
+        {
+            int cantidadCuerpoACuerpo = 4;
+            int cantidadDistancia = 3;
+
+            if (dificultadActual == Dificultad::FACIL)
+            {
+                cantidadCuerpoACuerpo = 3;
+                cantidadDistancia = 2;
+            }
+            else if (dificultadActual == Dificultad::DIFICIL)
+            {
+                cantidadCuerpoACuerpo = 6;
+                cantidadDistancia = 4;
+            }
+
+            generarOleada(
+                cantidadCuerpoACuerpo,
+                cantidadDistancia
+                );
+
+            estadoEmboscada =
+                EstadoEmboscada::SEGUNDA_OLEADA;
+
+            qDebug() << "Segunda oleada";
+        }
+
+        break;
+
+    case EstadoEmboscada::SEGUNDA_OLEADA:
+
+        if (soldados.isEmpty())
+        {
+            crearSoldado(
+                TipoSoldado::COMANDANTE,
+                3500,
+                ALTURA_PISO - 65
+                );
+
+            estadoEmboscada =
+                EstadoEmboscada::COMANDANTE;
+
+            qDebug() << "Aparece el comandante";
+
+            if (!jugador->esTitan())
+            {
+                QMessageBox::information(
+                    this,
+                    "El comandante de la Corona",
+                    "Comandante: ¡Ningún rebelde podrá detenerme!\n\n"
+                    "Eren: Es demasiado fuerte... "
+                    "Mis ataques no le hacen daño."
+                    );
+
+                reloj.restart();
+            }
+        }
+
+        break;
+
+    case EstadoEmboscada::COMANDANTE:
+
+        if (soldados.isEmpty())
+        {
+            estadoEmboscada =
+                EstadoEmboscada::SUPERADA;
+
+            qDebug() << "Emboscada superada";
+        }
+
+        break;
+
+    case EstadoEmboscada::SUPERADA:
+        break;
+    }
+}
+
+void Juego::generarOleada(int cantidadCuerpoACuerpo,
+                          int cantidadDistancia)
+{
     for (int i = 0; i < cantidadCuerpoACuerpo; ++i)
     {
         crearSoldado(
             TipoSoldado::CUERPO_A_CUERPO,
-            2740 + i * 80,
+            2780 + i * 85,
             ALTURA_PISO - 45
             );
     }
@@ -580,37 +688,12 @@ void Juego::generarHorda()
     {
         crearSoldado(
             TipoSoldado::DISTANCIA,
-            2500 - i * 100,
+            2500 - i * 75,
             ALTURA_PISO - 45
             );
     }
 
-    hordaGenerada = true;
-
-    crearSoldado(
-        TipoSoldado::COMANDANTE,
-        3000,
-        ALTURA_PISO - 65
-        );
-
-    qDebug() << "¡Emboscada!"
-             << "Soldados generados:"
-             << cantidadCuerpoACuerpo + cantidadDistancia;
-}
-
-void Juego::actualizarHorda()
-{
-    if (nivelActual != 1 ||
-        hordaGenerada ||
-        !jugador ||
-        jugador->estaDerrotado())
-    {
-        return;
-    }
-
-    if (jugador->obtenerCuerpoFisico().center().x()
-        >= POSICION_EMBOSCADA)
-    {
-        generarHorda();
-    }
+    qDebug() << "Oleada generada:"
+             << cantidadCuerpoACuerpo + cantidadDistancia
+             << "soldados";
 }

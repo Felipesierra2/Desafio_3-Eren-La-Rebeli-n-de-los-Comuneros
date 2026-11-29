@@ -432,8 +432,7 @@ void Jugador::actualizarAtaque(qreal deltaTiempo)
     const qreal impulso =
         mirandoDerecha ? magnitudImpulso : -magnitudImpulso;
 
-    for (QGraphicsItem* elemento : elementos)
-    {
+    for (QGraphicsItem* elemento : elementos){
         Soldado* soldado =
             dynamic_cast<Soldado*>(elemento);
 
@@ -448,6 +447,12 @@ void Jugador::actualizarAtaque(qreal deltaTiempo)
 
         if (!areaAtaque.intersects(cuerpoSoldado))
             continue;
+
+        if (soldado->obtenerTipo() == TipoSoldado::COMANDANTE &&
+            !esTitan())
+        {
+            continue;
+        }
 
         soldado->recibirDano(dano, impulso);
 
@@ -813,4 +818,9 @@ void Jugador::actualizarTransformacion(qreal deltaTiempo)
 
         transformarEnTitan();
     }
+}
+
+bool Jugador::esTitan() const
+{
+    return transformado;
 }
