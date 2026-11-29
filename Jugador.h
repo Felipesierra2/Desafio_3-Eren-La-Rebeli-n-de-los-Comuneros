@@ -85,6 +85,8 @@ private:
 
     bool transformacionPendiente = false;
 
+    bool impactoPendiente = false;
+
     qreal tiempoEsperaTransformacion = 0;
 
     static constexpr qreal DURACION_ESPERA_TRANSFORMACION = 1.5;
@@ -113,7 +115,8 @@ public:
     void movimientoHorizontal(qreal desplazamientoX, qreal deltaTiempo);
     void establecerPlataformas(const std::vector<QGraphicsRectItem*>& plataformas);
     void establecerColumnas(const std::vector<QGraphicsRectItem*>& columnas);
-    void atacar();
+    bool atacar();
+    bool recogerImpacto();
     void actualizarAtaque(qreal deltaTiempo);
 
     void desaparecerSoldado(Soldado* soldado);

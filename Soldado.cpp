@@ -57,7 +57,10 @@ Soldado::Soldado(TipoSoldado tipoSoldado, Dificultad dificultad)
         factorRetroceso = 0.35;
 
         hojaSprites.load(
-            ":/sprites/Momento_ll/sprites/Soldado.png");
+            ":/sprites/Momento_ll/sprites/Comandante.png");
+
+        fondoVida->setPos(0, -15);
+        barraVida->setPos(0, -15);
 
         break;
     }
@@ -493,7 +496,7 @@ void Soldado::paint(QPainter *painter,
 
     const QRectF destino =
         tipo == TipoSoldado::COMANDANTE
-            ? QRectF(-15, -15, 145, 95)
+            ? QRectF(-15, -15, 80, 80)
             : QRectF(-10, -10, 100, 65);
 
     painter->save();
@@ -513,7 +516,7 @@ void Soldado::paint(QPainter *painter,
 QRectF Soldado::boundingRect() const
 {
     if (tipo == TipoSoldado::COMANDANTE)
-        return QRectF(-130, -15, 260, 95);
+        return QRectF(-15, -15, 80, 80);
 
     return QRectF(-65, -10, 165, 65);
 }

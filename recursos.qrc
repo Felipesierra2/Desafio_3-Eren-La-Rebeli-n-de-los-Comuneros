@@ -11,6 +11,12 @@
     <qresource prefix="/sprites">
         <file>Momento_ll/sprites/ErenTitan.png</file>
     </qresource>
+    <qresource prefix="/sprites">
+        <file>Momento_ll/sprites/Galan.png</file>
+    </qresource>
+    <qresource prefix="/sprites">
+        <file>Momento_ll/sprites/Comandante.png</file>
+    </qresource>
     <qresource prefix="/escenarios">
         <file>Momento_ll/escenarios/fondoNivel1.png</file>
     </qresource>
@@ -22,5 +28,14 @@
     </qresource>
     <qresource prefix="/escenarios">
         <file>Momento_ll/escenarios/plataforma.png</file>
+    </qresource>
+    <qresource prefix="/sonidos">
+        <file>Momento_ll/sonidos/FondoNivel1.mp3</file>
+        <file>Momento_ll/sonidos/Impacto.wav</file>
+        <file>Momento_ll/sonidos/Ataque.wav</file>
+        <file>Momento_ll/sonidos/Disparo.wav</file>
+        <file>Momento_ll/sonidos/Transformacion.wav</file>
+        <file>Momento_ll/sonidos/Victoria.wav</file>
+        <file>Momento_ll/sonidos/Derrota.wav</file>
     </qresource>
 </RCC>

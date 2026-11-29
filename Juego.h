@@ -3,6 +3,7 @@
 
 #include "PlataformaMovil.h"
 #include "Soldado.h"
+#include "GestorAudio.h"
 
 #include <QGraphicsView>
 #include <QElapsedTimer>
@@ -104,6 +105,7 @@ private:
     QTimer *temporizador;
     std::vector<Proyectil*> proyectiles;
     PersonajeNoJugable* galan = nullptr;
+    GestorAudio gestorAudio;
 
     qreal tiempoRestante = 0;
 

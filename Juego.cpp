@@ -59,6 +59,10 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
     construirNivelActual();
     actualizarCamara();
 
+    gestorAudio.reproducirMusica(
+        QUrl("qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3")
+        );
+
     setFocusPolicy(Qt::StrongFocus);
     setFocus();
 
@@ -101,8 +105,9 @@ void Juego::keyPressEvent(QKeyEvent *event)
             return;
         }
 
-        if (!event->isAutoRepeat())
-            jugador->atacar();
+        if (jugador->atacar())
+            gestorAudio.reproducirEfecto(EfectoSonido::ATAQUE);
+
         break;
 
     case Qt::Key_E:
@@ -166,7 +171,17 @@ void Juego::actualizarJuego()
 
     jugador->movimientoHorizontal(direccionHorizontal * velocidadHorizontal * deltaTiempo,
                                   deltaTiempo);
+
+    const bool eraTitan = jugador->esTitan();
+
     jugador->actualizarMovimiento(deltaTiempo);
+
+    if (!eraTitan && jugador->esTitan())
+    {
+        gestorAudio.reproducirEfecto(
+            EfectoSonido::TRANSFORMACION
+            );
+    }
 
     actualizarHorda();
 
@@ -182,6 +197,8 @@ void Juego::actualizarJuego()
         if (nuevoProyectil) {
             escena->addItem(nuevoProyectil);
             proyectiles.push_back(nuevoProyectil);
+
+            gestorAudio.reproducirEfecto(EfectoSonido::DISPARO);
         }
 
         soldado->actualizarPersecucion(deltaTiempo, jugador);
@@ -281,6 +298,9 @@ void Juego::actualizarJuego()
             ++it;
         }
     }
+
+    if (jugador->recogerImpacto())
+        gestorAudio.reproducirEfecto(EfectoSonido::IMPACTO);
 
     if (jugador->animacionMuerteFinalizada())
     {
@@ -504,6 +524,12 @@ void Juego::completarNivel()
 
     temporizador->stop();
 
+    gestorAudio.detenerMusica();
+
+    gestorAudio.reproducirEfecto(
+        EfectoSonido::VICTORIA
+        );
+
     izquierdaPresionada = false;
     derechaPresionada = false;
 
@@ -524,6 +550,12 @@ void Juego::gestionarDerrota()
     partidaTerminada = true;
 
     temporizador->stop();
+
+    gestorAudio.detenerMusica();
+
+    gestorAudio.reproducirEfecto(
+        EfectoSonido::DERROTA
+        );
 
     izquierdaPresionada = false;
     derechaPresionada = false;
@@ -589,6 +621,10 @@ void Juego::reiniciarNivel()
     construirNivelActual();
 
     actualizarCamara();
+
+    gestorAudio.reproducirMusica(
+        QUrl("qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3")
+        );
 
     setFocus();
 

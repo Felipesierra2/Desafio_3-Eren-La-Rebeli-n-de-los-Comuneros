@@ -289,22 +289,24 @@ void Jugador::cambiarEstado(EstadoJugador nuevoEstado)
     estadoActual = nuevoEstado;
 }
 
-void Jugador::atacar()
+bool Jugador::atacar()
 {
     if (atacando || vida <= 0)
-        return;
+        return false;
 
     if (invulnerable &&
         DURACION_INVULNERABILIDAD - tiempoInvulnerabilidad
             < DURACION_REACCION_DANO)
     {
-        return;
+        return false;
     }
 
     atacando = true;
     tiempoAtaque = 0;
 
     soldadosGolpeados.clear();
+
+    return true;
 }
 
 void Jugador::actualizarMovimiento(qreal deltaTiempo)
@@ -454,7 +456,12 @@ void Jugador::actualizarAtaque(qreal deltaTiempo)
             continue;
         }
 
+        const int vidaAnterior = soldado->obtenerVida();
+
         soldado->recibirDano(dano, impulso);
+
+        if (soldado->obtenerVida() < vidaAnterior)
+            impactoPendiente = true;
 
         soldadosGolpeados.append(soldado);
     }
@@ -471,6 +478,8 @@ void Jugador::recibirDano(int cantidad, qreal direccion)
         return;
 
     vida -= cantidad;
+
+    impactoPendiente = true;
 
     if (vida <= 0)
     {
@@ -823,4 +832,13 @@ void Jugador::actualizarTransformacion(qreal deltaTiempo)
 bool Jugador::esTitan() const
 {
     return transformado;
+}
+
+bool Jugador::recogerImpacto()
+{
+    const bool huboImpacto = impactoPendiente;
+
+    impactoPendiente = false;
+
+    return huboImpacto;
 }
