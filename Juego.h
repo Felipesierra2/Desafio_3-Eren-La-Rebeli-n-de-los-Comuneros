@@ -19,6 +19,7 @@ class Jugador;
 class Soldado;
 class Proyectil;
 class PersonajeNoJugable;
+class QGraphicsTextItem;
 
 class Juego : public QGraphicsView
 {
@@ -88,6 +89,7 @@ private:
     bool partidaTerminada = false;
     bool arribaPresionada = false;
     bool abajoPresionada = false;
+    bool hayColisionCenital(qreal x, qreal y) const;
 
     QPixmap fondoNivel1;
     QPixmap texturaCaja;
@@ -95,6 +97,9 @@ private:
 
     QGraphicsRectItem* jugadorCenital = nullptr;
     QGraphicsRectItem* metaNivel2 = nullptr;
+    QGraphicsTextItem* textoTiempo = nullptr;
+    QElapsedTimer relojNivel2;
+
     QElapsedTimer reloj;
     QGraphicsScene *escena;
     std::vector<QGraphicsRectItem*> plataformas;
