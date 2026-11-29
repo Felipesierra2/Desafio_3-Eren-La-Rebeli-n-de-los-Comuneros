@@ -83,6 +83,14 @@ private:
 
     bool transformado = false;
 
+    bool transformacionPendiente = false;
+
+    qreal tiempoEsperaTransformacion = 0;
+
+    static constexpr qreal DURACION_ESPERA_TRANSFORMACION = 1.5;
+
+    void actualizarTransformacion(qreal deltaTiempo);
+
     void transformarEnTitan();
 
     qreal tiempoInvulnerabilidad = 0;

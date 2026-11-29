@@ -313,6 +313,7 @@ void Jugador::actualizarMovimiento(qreal deltaTiempo)
         return;
 
     actualizarAnimacion(deltaTiempo);
+    actualizarTransformacion(deltaTiempo);
 
     if (invulnerable) {
         tiempoInvulnerabilidad -= deltaTiempo;
@@ -468,13 +469,19 @@ void Jugador::recibirDano(int cantidad, qreal direccion)
 
     if (vida <= 0)
     {
+        vida = 0;
+
+        atacando = false;
+        tiempoAtaque = 0;
+        velocidadRetroceso = 0;
+
         if (!transformado)
         {
-            transformarEnTitan();
-            return;
+            transformacionPendiente = true;
+            tiempoEsperaTransformacion = 0;
         }
 
-        vida = 0;
+        return;
     }
 
     invulnerable = true;
@@ -699,7 +706,7 @@ void Jugador::actualizarAnimacion(qreal deltaTiempo)
 
 bool Jugador::estaDerrotado() const
 {
-    return vida <= 0;
+    return vida <= 0 && !transformacionPendiente;
 }
 
 bool Jugador::animacionMuerteFinalizada() const
@@ -781,4 +788,29 @@ void Jugador::ampliarCuerpoTitan()
     yInicial -= diferenciaAlto;
 
     update();
+}
+
+void Jugador::actualizarTransformacion(qreal deltaTiempo)
+{
+    if (!transformacionPendiente)
+        return;
+
+    const bool muerteHumanaFinalizada =
+        animacionActual == AnimacionJugador::MORIR &&
+        fotogramaActual == FOTOGRAMAS_POR_FILA - 1 &&
+        tiempoAnimacion >= DURACION_FOTOGRAMA_MUERTE;
+
+    if (!muerteHumanaFinalizada)
+        return;
+
+    tiempoEsperaTransformacion += deltaTiempo;
+
+    if (tiempoEsperaTransformacion >=
+        DURACION_ESPERA_TRANSFORMACION)
+    {
+        transformacionPendiente = false;
+        tiempoEsperaTransformacion = 0;
+
+        transformarEnTitan();
+    }
 }

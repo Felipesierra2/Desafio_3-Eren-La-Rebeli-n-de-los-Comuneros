@@ -7,39 +7,75 @@
 
 
 Soldado::Soldado(TipoSoldado tipoSoldado, Dificultad dificultad)
-    : EntidadJuego(QRectF(0, 0, 35, 45), VIDA_INICIAL),
+    : EntidadJuego(
+          tipoSoldado == TipoSoldado::COMANDANTE
+              ? QRectF(0, 0, ANCHO_COMANDANTE, ALTO_COMANDANTE)
+              : QRectF(0, 0, 35, 45),
+
+          tipoSoldado == TipoSoldado::COMANDANTE
+              ? VIDA_COMANDANTE
+              : VIDA_INICIAL),
     tipo(tipoSoldado),
     dificultad(dificultad)
 {
     setBrush(Qt::red);
 
-    if (tipo == TipoSoldado::DISTANCIA) {
+    switch (tipo)
+    {
+    case TipoSoldado::DISTANCIA:
+
         rangoDeteccion = 250;
         rangoAtaque = 180;
         tiempoEntreAtaques = 2.5;
 
         hojaSprites.load(
             ":/sprites/Momento_ll/sprites/SoldadoDistancia.png");
-    }
-    else {
+
+        break;
+
+    case TipoSoldado::CUERPO_A_CUERPO:
+
         rangoDeteccion = 150;
         rangoAtaque = 45;
         tiempoEntreAtaques = 1.2;
 
         hojaSprites.load(
             ":/sprites/Momento_ll/sprites/Soldado.png");
+
+        break;
+
+    case TipoSoldado::COMANDANTE:
+
+        rangoDeteccion = 300;
+        rangoAtaque = 55;
+        alcanceGolpe = 80;
+
+        tiempoEntreAtaques = 0.8;
+
+        danoAtaque = 2;
+        velocidadPersecucion = 130;
+        factorRetroceso = 0.35;
+
+        hojaSprites.load(
+            ":/sprites/Momento_ll/sprites/Soldado.png");
+
+        break;
     }
 
-    switch (dificultad) {
+    switch (dificultad)
+    {
     case Dificultad::FACIL:
+
         rangoDeteccion *= 0.8;
         tiempoEntreAtaques *= 1.5;
+
         break;
 
     case Dificultad::NORMAL:
         break;
 
     case Dificultad::DIFICIL:
+
         rangoDeteccion *= 1.2;
         tiempoEntreAtaques *= 0.8;
 
@@ -130,7 +166,9 @@ void Soldado::actualizarEstado(qreal deltaTiempo, Jugador *jugador)
 
         if (tiempoEstado <= 0) {
 
-            if (tipo == TipoSoldado::CUERPO_A_CUERPO) {
+            if (tipo == TipoSoldado::CUERPO_A_CUERPO ||
+                tipo == TipoSoldado::COMANDANTE)
+            {
                 atacarCuerpoACuerpo(jugador);
             }
 
@@ -260,7 +298,10 @@ void Soldado::recibirDano(int cantidad, qreal impulsoX)
     if (cantidad <= 0 || estaDerrotado())
         return;
 
-    EntidadJuego::recibirDano(cantidad, impulsoX);
+    EntidadJuego::recibirDano(
+        cantidad,
+        impulsoX * factorRetroceso
+        );
 
     if (estaDerrotado())
         return;
@@ -293,7 +334,7 @@ void Soldado::atacarCuerpoACuerpo(Jugador* jugador)
             limitesEren.center().x() >
                     limitesSoldado.center().x() ? 1 : -1;
 
-        jugador->recibirDano(1, direccionRetroceso);
+        jugador->recibirDano(danoAtaque, direccionRetroceso);
     }
 }
 
@@ -357,7 +398,6 @@ void Soldado::actualizarPersecucion(qreal deltaTiempo,
         || deltaTiempo <= 0)
         return;
 
-    const qreal velocidadPersecucion = 100;
     const qreal velocidadRetirada = 180;
 
     const qreal direccion = obtenerDireccionJugador(jugador);
@@ -409,8 +449,9 @@ void Soldado::actualizarPersecucion(qreal deltaTiempo,
     }
 
     const bool persecucionDuranteRecuperacion =
-        dificultad == Dificultad::DIFICIL &&
-        tipo == TipoSoldado::CUERPO_A_CUERPO &&
+        (tipo == TipoSoldado::COMANDANTE ||
+         (dificultad == Dificultad::DIFICIL &&
+          tipo == TipoSoldado::CUERPO_A_CUERPO)) &&
         estado == EstadoSoldado::RECUPERANDO &&
         jugadorDetectado;
 
@@ -450,7 +491,10 @@ void Soldado::paint(QPainter *painter,
         256
         );
 
-    QRectF destino(-10, -10, 100, 65);
+    const QRectF destino =
+        tipo == TipoSoldado::COMANDANTE
+            ? QRectF(-15, -15, 145, 95)
+            : QRectF(-10, -10, 100, 65);
 
     painter->save();
 
@@ -468,6 +512,9 @@ void Soldado::paint(QPainter *painter,
 
 QRectF Soldado::boundingRect() const
 {
+    if (tipo == TipoSoldado::COMANDANTE)
+        return QRectF(-130, -15, 260, 95);
+
     return QRectF(-65, -10, 165, 65);
 }
 

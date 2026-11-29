@@ -14,7 +14,8 @@ enum class Dificultad {
 
 enum class TipoSoldado {
     DISTANCIA,
-    CUERPO_A_CUERPO
+    CUERPO_A_CUERPO,
+    COMANDANTE
 };
 
 enum class EstadoSoldado {
@@ -36,6 +37,11 @@ class Soldado : public EntidadJuego
 private:
     QPixmap hojaSprites;
     static constexpr int VIDA_INICIAL = 3;
+    static constexpr int VIDA_COMANDANTE = 15;
+    static constexpr qreal ANCHO_COMANDANTE = 50;
+    static constexpr qreal ALTO_COMANDANTE = 65;
+
+    int danoAtaque = 1;
 
     TipoSoldado tipo;
     Dificultad dificultad;
@@ -54,6 +60,10 @@ private:
     qreal direccionVisual = 1;
     qreal duracionFotogramaAtaque = 0.1;
     qreal distanciaMinima = 90;
+    qreal velocidadPersecucion = 100;
+    qreal tiempoReaccionDano = 0;
+
+    qreal factorRetroceso = 1.0;
 
     int fotogramaActual = 0;
     int filaAnimacion = 0;
@@ -61,8 +71,6 @@ private:
     bool jugadorDetectado = false;
     bool desplazamientoActivo = false;
     bool recibiendoDano = false;
-
-    qreal tiempoReaccionDano = 0;
 
     Proyectil* proyectilPendiente = nullptr;
 

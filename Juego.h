@@ -39,6 +39,13 @@ private:
     void construirZonaObstaculos();
     void construirZonaEncuentro();
 
+    void actualizarHorda();
+    void generarHorda();
+
+    bool hordaGenerada = false;
+
+    static constexpr qreal POSICION_EMBOSCADA = 2650;
+
     void actualizarCamara();
     void crearSoldado(TipoSoldado tipo, qreal x, qreal y);
     void crearPlataforma(qreal x, qreal y,

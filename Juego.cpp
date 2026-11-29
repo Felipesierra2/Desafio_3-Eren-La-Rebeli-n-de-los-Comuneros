@@ -145,6 +145,8 @@ void Juego::actualizarJuego()
                                   deltaTiempo);
     jugador->actualizarMovimiento(deltaTiempo);
 
+    actualizarHorda();
+
     for (Soldado* soldado : std::as_const(soldados))
     {
         if (soldado->estaDerrotado())
@@ -334,20 +336,9 @@ void Juego::construirZonaObstaculos(){
     crearColumna(2000, ALTURA_PISO - 140, 160, 140);
 }
 
-void Juego::construirZonaEncuentro(){
+void Juego::construirZonaEncuentro()
+{
     crearColumna(2590, ALTURA_PISO - 35, 40, 35);
-
-    crearSoldado(
-        TipoSoldado::CUERPO_A_CUERPO,
-        2500, ALTURA_PISO - 45);
-
-    crearSoldado(
-        TipoSoldado::DISTANCIA,
-        2700, ALTURA_PISO - 45);
-
-    crearSoldado(
-        TipoSoldado::CUERPO_A_CUERPO,
-        2850, ALTURA_PISO - 45);
 
     galan = new PersonajeNoJugable();
 
@@ -525,6 +516,7 @@ void Juego::limpiarNivel()
     jugador = nullptr;
     plataformaMovil = nullptr;
     galan = nullptr;
+    hordaGenerada = false;
 }
 
 void Juego::reiniciarNivel()
@@ -551,5 +543,74 @@ void Juego::construirNivelActual()
     case 1:
         construirNivel1();
         break;
+    }
+}
+
+void Juego::generarHorda()
+{
+    int cantidadCuerpoACuerpo = 3;
+    int cantidadDistancia = 2;
+
+    switch (dificultadActual)
+    {
+    case Dificultad::FACIL:
+        cantidadCuerpoACuerpo = 2;
+        cantidadDistancia = 1;
+        break;
+
+    case Dificultad::NORMAL:
+        break;
+
+    case Dificultad::DIFICIL:
+        cantidadCuerpoACuerpo = 4;
+        cantidadDistancia = 3;
+        break;
+    }
+
+    for (int i = 0; i < cantidadCuerpoACuerpo; ++i)
+    {
+        crearSoldado(
+            TipoSoldado::CUERPO_A_CUERPO,
+            2740 + i * 80,
+            ALTURA_PISO - 45
+            );
+    }
+
+    for (int i = 0; i < cantidadDistancia; ++i)
+    {
+        crearSoldado(
+            TipoSoldado::DISTANCIA,
+            2500 - i * 100,
+            ALTURA_PISO - 45
+            );
+    }
+
+    hordaGenerada = true;
+
+    crearSoldado(
+        TipoSoldado::COMANDANTE,
+        3000,
+        ALTURA_PISO - 65
+        );
+
+    qDebug() << "¡Emboscada!"
+             << "Soldados generados:"
+             << cantidadCuerpoACuerpo + cantidadDistancia;
+}
+
+void Juego::actualizarHorda()
+{
+    if (nivelActual != 1 ||
+        hordaGenerada ||
+        !jugador ||
+        jugador->estaDerrotado())
+    {
+        return;
+    }
+
+    if (jugador->obtenerCuerpoFisico().center().x()
+        >= POSICION_EMBOSCADA)
+    {
+        generarHorda();
     }
 }

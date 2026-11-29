@@ -14,11 +14,13 @@ EntidadJuego::EntidadJuego(const QRectF &rect, int vidaInicial,
     fondoVida(nullptr),
     barraVida(nullptr)
 {
-    fondoVida = new QGraphicsRectItem(0, -10, 35, 5, this);
+    fondoVida = new QGraphicsRectItem(
+        0, -10, rect.width(), 5, this);
     fondoVida->setBrush(Qt::black);
     fondoVida->setPen(Qt::NoPen);
 
-    barraVida = new QGraphicsRectItem(0, -10, 35, 5, this);
+    barraVida = new QGraphicsRectItem(
+        0, -10, rect.width(), 5, this);
     barraVida->setBrush(Qt::green);
     barraVida->setPen(Qt::NoPen);
 }
@@ -41,7 +43,7 @@ void EntidadJuego::recibirDano(int cantidad, qreal impulsoX)
 
     barraVida->setRect(
         0, -10,
-        35 * porcentajeVida,
+        rect().width() * porcentajeVida,
         5
         );
 
