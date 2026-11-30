@@ -147,6 +147,7 @@ private:
     void actualizarAnimacionCenital(qreal deltaTiempo,
                                     qreal desplazamientoX,
                                     qreal desplazamientoY);
+    void reproducirMusicaNivel();
 };
 
 #endif // JUEGO_H

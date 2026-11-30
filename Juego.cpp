@@ -112,9 +112,7 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
     construirNivelActual();
     actualizarCamara();
 
-    gestorAudio.reproducirMusica(
-        QUrl("qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3")
-        );
+    reproducirMusicaNivel();
 
     setFocusPolicy(Qt::StrongFocus);
     setFocus();
@@ -953,12 +951,7 @@ void Juego::reiniciarNivel()
 
     actualizarCamara();
 
-    if (nivelActual == 1)
-    {
-        gestorAudio.reproducirMusica(
-            QUrl("qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3")
-            );
-    }
+    reproducirMusicaNivel();
 
     setFocus();
 
@@ -1355,4 +1348,15 @@ void Juego::actualizarObstaculosMoviles(qreal deltaTiempo)
     {
         obstaculo->actualizar(deltaTiempo);
     }
+}
+
+void Juego::reproducirMusicaNivel()
+{
+    const QUrl ruta(
+        nivelActual == 1
+            ? "qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3"
+            : "qrc:/sonidos/Momento_ll/sonidos/FondoNivel2.mp3"
+        );
+
+    gestorAudio.reproducirMusica(ruta);
 }

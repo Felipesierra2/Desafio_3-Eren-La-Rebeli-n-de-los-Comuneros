@@ -46,6 +46,7 @@
     </qresource>
     <qresource prefix="/sonidos">
         <file>Momento_ll/sonidos/FondoNivel1.mp3</file>
+        <file>Momento_ll/sonidos/FondoNivel2.mp3</file>
         <file>Momento_ll/sonidos/Impacto.wav</file>
         <file>Momento_ll/sonidos/Ataque.wav</file>
         <file>Momento_ll/sonidos/Disparo.wav</file>
