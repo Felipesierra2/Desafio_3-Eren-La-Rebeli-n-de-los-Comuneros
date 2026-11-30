@@ -1,6 +1,7 @@
 #include "Juego.h"
 #include "mainwindow.h"
 #include <QApplication>
+#include <stdexcept>
 
 int main(int argc, char *argv[])
 {

@@ -148,6 +148,8 @@ private:
                                     qreal desplazamientoX,
                                     qreal desplazamientoY);
     void reproducirMusicaNivel();
+    void mostrarDesenlace();
+    void mostrarEscenaFinal(int indice);
 };
 
 #endif // JUEGO_H

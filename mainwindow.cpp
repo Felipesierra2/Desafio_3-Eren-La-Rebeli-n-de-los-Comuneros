@@ -6,6 +6,8 @@
 #include <QWidget>
 #include <QStackedWidget>
 #include <QComboBox>
+#include <QMessageBox>
+#include <stdexcept>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -83,7 +85,20 @@ void MainWindow::iniciarPartida()
         static_cast<Dificultad>(
             selectorDificultad->currentData().toInt());
 
-    juego = new Juego(dificultad, paginas);
+    try
+    {
+        juego = new Juego(dificultad, paginas);
+    }
+    catch (const std::runtime_error& error)
+    {
+        QMessageBox::critical(
+            this,
+            "Error al iniciar el videojuego",
+            QString::fromUtf8(error.what())
+            );
+
+        return;
+    }
 
     paginas->addWidget(juego);
     paginas->setCurrentWidget(juego);

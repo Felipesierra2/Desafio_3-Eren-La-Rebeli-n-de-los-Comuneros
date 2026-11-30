@@ -54,7 +54,11 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
         qWarning() << "No se pudo cargar la textura del muro";
 
     if (fondoNivel1.isNull())
-        qWarning() << "No se pudo cargar el fondo del nivel 1";
+    {
+        throw std::runtime_error(
+            "No se pudo cargar el fondo del nivel 1"
+            );
+    }
 
     if (texturaCaja.isNull())
         qWarning() << "No se pudo cargar la textura de la caja";
@@ -826,15 +830,7 @@ void Juego::completarNivel()
     }
     else if (nivelActual == 2)
     {
-        QMessageBox::information(
-            this,
-            "¡Victoria!",
-            "Has conseguido llegar a Zipaquirá.\n\n"
-            "¡La lucha por la libertad continúa!\n\n"
-            "Has completado el videojuego."
-            );
-
-        window()->close();
+        mostrarDesenlace();
     }
 }
 
@@ -1258,8 +1254,9 @@ void Juego::cargarSpritesCenitales()
     if (sprites.width() != TAM_FRAME_CENITAL * 4 ||
         sprites.height() != TAM_FRAME_CENITAL * 4)
     {
-        qWarning() << "Hoja de sprites cenitales invalida";
-        return;
+        throw std::runtime_error(
+            "Hoja de sprites cenitales invalida"
+            );
     }
 
     for (int fila = 0; fila < 4; ++fila)
@@ -1359,4 +1356,129 @@ void Juego::reproducirMusicaNivel()
         );
 
     gestorAudio.reproducirMusica(ruta);
+}
+
+void Juego::mostrarDesenlace()
+{
+    partidaTerminada = true;
+
+    limpiarNivel();
+
+    escena->setSceneRect(
+        0, 0, ANCHO_VISTA, ALTO_VISTA
+        );
+
+    fitInView(
+        escena->sceneRect(),
+        Qt::KeepAspectRatio
+        );
+
+    mostrarEscenaFinal(0);
+}
+
+void Juego::mostrarEscenaFinal(int indice)
+{
+    static const QString titulos[] = {
+        "La llegada a Zipaquirá",
+        "Las Capitulaciones",
+        "La lucha continúa"
+    };
+
+    static const QString textos[] = {
+        "Tras superar las patrullas de la Corona, "
+        "Eren consigue llegar a Zipaquirá.\n\n"
+        "La esperanza de los comuneros permanece viva.",
+
+        "En 1781, la presión de los comuneros obligó "
+        "a las autoridades coloniales a negociar.\n\n"
+        "Así nacieron las Capitulaciones de Zipaquirá.",
+
+        "Aunque posteriormente los acuerdos fueron "
+        "desconocidos por las autoridades, "
+        "el espíritu de resistencia permaneció vivo.\n\n"
+        "La libertad no se concede. Se conquista."
+    };
+
+    escena->clear();
+
+    escena->addRect(
+        escena->sceneRect(),
+        QPen(Qt::NoPen),
+        QBrush(QColor(20, 24, 32))
+        );
+
+    escena->addRect(
+        25, 25,
+        ANCHO_VISTA - 50,
+        ALTO_VISTA - 50,
+        QPen(QColor(140, 117, 72)),
+        QBrush(Qt::NoBrush)
+        );
+
+    QGraphicsTextItem* titulo = escena->addText(
+        titulos[indice],
+        QFont("Georgia", 28, QFont::Bold)
+        );
+
+    titulo->setDefaultTextColor(
+        QColor(223, 187, 115)
+        );
+
+    titulo->setPos(
+        (ANCHO_VISTA - titulo->boundingRect().width()) / 2.0,
+        120
+        );
+
+    QGraphicsTextItem* texto = escena->addText(
+        QString(),
+        QFont("Georgia", 18)
+        );
+
+    texto->setDefaultTextColor(Qt::white);
+    texto->setTextWidth(620);
+
+    QString contenido = textos[indice].toHtmlEscaped();
+    contenido.replace("\n", "<br>");
+
+    texto->setHtml(
+        "<div align='center'>" +
+        contenido +
+        "</div>"
+        );
+
+    texto->setPos(
+        (ANCHO_VISTA - 620) / 2.0,
+        220
+        );
+
+    if (indice < 2)
+    {
+        QTimer::singleShot(
+            8000, this,
+            [this, indice]()
+            {
+                mostrarEscenaFinal(indice + 1);
+            }
+            );
+    }
+    else
+    {
+        QTimer::singleShot(
+            10000, this,
+            [this]()
+            {
+                QMessageBox::information(
+                    this,
+                    "¡Misión cumplida!",
+                    "REBELIÓN DE LOS COMUNEROS\n\n"
+                    "Has completado el videojuego.\n\n"
+                    "Informática II - 2026-2\n"
+                    "Universidad de Antioquia\n\n"
+                    "Gracias por jugar."
+                    );
+
+                window()->close();
+            }
+            );
+    }
 }
