@@ -12,10 +12,16 @@
         <file>Momento_ll/sprites/ErenTitan.png</file>
     </qresource>
     <qresource prefix="/sprites">
+        <file>Momento_ll/sprites/ErenCenital.png</file>
+    </qresource>
+    <qresource prefix="/sprites">
         <file>Momento_ll/sprites/Galan.png</file>
     </qresource>
     <qresource prefix="/sprites">
         <file>Momento_ll/sprites/Comandante.png</file>
+    </qresource>
+    <qresource prefix="/sprites">
+        <file>Momento_ll/sprites/SoldadoCenital.png</file>
     </qresource>
     <qresource prefix="/escenarios">
         <file>Momento_ll/escenarios/fondoNivel1.png</file>
@@ -28,6 +34,15 @@
     </qresource>
     <qresource prefix="/escenarios">
         <file>Momento_ll/escenarios/plataforma.png</file>
+    </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/FondoNivel2.png</file>
+    </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/BarricadaNivel2.png</file>
+    </qresource>
+    <qresource prefix="/escenarios">
+        <file>Momento_ll/escenarios/EntradaZipaquira.png</file>
     </qresource>
     <qresource prefix="/sonidos">
         <file>Momento_ll/sonidos/FondoNivel1.mp3</file>

@@ -19,6 +19,8 @@ class Jugador;
 class Soldado;
 class Proyectil;
 class PersonajeNoJugable;
+class QGraphicsTextItem;
+class QGraphicsPixmapItem;
 
 class Juego : public QGraphicsView
 {
@@ -43,6 +45,60 @@ private:
 
     const Dificultad dificultadActual;
     int nivelActual = 1;
+    int filaCenital = 0;
+    int fotogramaCenital = 0;
+
+    bool izquierdaPresionada = false;
+    bool derechaPresionada = false;
+    bool jugadorCercaDeGalan() const;
+    bool nivelCompletado = false;
+    bool partidaTerminada = false;
+    bool arribaPresionada = false;
+    bool abajoPresionada = false;
+    bool hayColisionCenital(qreal x, qreal y) const;
+
+    QPixmap fondoNivel1;
+    QPixmap fondoNivel2;
+    QPixmap texturaCaja;
+    QPixmap texturaMuro;
+    QPixmap texturaBarricada;
+    QPixmap fotogramasCenitales[4][4];
+    QPixmap texturaMetaNivel2;
+
+    QGraphicsRectItem* jugadorCenital = nullptr;
+    QGraphicsRectItem* metaNivel2 = nullptr;
+    QGraphicsTextItem* textoTiempo = nullptr;
+    QElapsedTimer relojNivel2;
+
+    QElapsedTimer reloj;
+    QGraphicsScene *escena;
+    std::vector<QGraphicsRectItem*> plataformas;
+    std::vector<QGraphicsRectItem*> columnas;
+    PlataformaMovil* plataformaMovil = nullptr;
+    Jugador *jugador = nullptr;
+    QVector<Soldado*> soldados;
+    QTimer *temporizador;
+    std::vector<Proyectil*> proyectiles;
+    std::vector<PlataformaMovil*> obstaculosMoviles;
+    PersonajeNoJugable* galan = nullptr;
+    GestorAudio gestorAudio;
+    QGraphicsPixmapItem* imagenJugadorCenital = nullptr;
+
+
+    qreal tiempoRestante = 0;
+    qreal tiempoAnimacionCenital = 0;
+
+    static constexpr qreal POSICION_EMBOSCADA = 2650;
+    static constexpr qreal DURACION_NIVEL2 = 90.0;
+    static constexpr qreal VELOCIDAD_CENITAL = 150.0;
+    static constexpr qreal DURACION_FRAME_CENITAL = 0.12;
+
+    static constexpr int ANCHO_VISTA = 800;
+    static constexpr int ALTO_VISTA = 600;
+    static constexpr int ANCHO_NIVEL1 = 4000;
+    static constexpr int ALTURA_PISO = 560;
+    static constexpr int TAM_FRAME_CENITAL = 256;
+    static constexpr int LADO_SPRITE_CENITAL = 45;
 
     void construirNivelActual();
     void actualizarJuego();
@@ -80,44 +136,16 @@ private:
     void reiniciarNivel();
     void drawBackground(QPainter* painter,
                         const QRectF& rect) override;
+    void crearObstaculoMovil(qreal x, qreal y,
+                             qreal ancho, qreal alto,
+                             qreal amplitud, qreal periodo);
 
-    bool izquierdaPresionada = false;
-    bool derechaPresionada = false;
-    bool jugadorCercaDeGalan() const;
-    bool nivelCompletado = false;
-    bool partidaTerminada = false;
-    bool arribaPresionada = false;
-    bool abajoPresionada = false;
+    void actualizarObstaculosMoviles(qreal deltaTiempo);
+    void cargarSpritesCenitales();
 
-    QPixmap fondoNivel1;
-    QPixmap texturaCaja;
-    QPixmap texturaMuro;
-
-    QGraphicsRectItem* jugadorCenital = nullptr;
-    QGraphicsRectItem* metaNivel2 = nullptr;
-    QElapsedTimer reloj;
-    QGraphicsScene *escena;
-    std::vector<QGraphicsRectItem*> plataformas;
-    std::vector<QGraphicsRectItem*> columnas;
-    PlataformaMovil* plataformaMovil = nullptr;
-    Jugador *jugador = nullptr;
-    QVector<Soldado*> soldados;
-    QTimer *temporizador;
-    std::vector<Proyectil*> proyectiles;
-    PersonajeNoJugable* galan = nullptr;
-    GestorAudio gestorAudio;
-
-    qreal tiempoRestante = 0;
-
-    static constexpr qreal POSICION_EMBOSCADA = 2650;
-    static constexpr qreal DURACION_NIVEL2 = 90.0;
-    static constexpr qreal VELOCIDAD_CENITAL = 150.0;
-
-    static constexpr int ANCHO_VISTA = 800;
-    static constexpr int ALTO_VISTA = 600;
-    static constexpr int ANCHO_NIVEL1 = 4000;
-    static constexpr int ALTURA_PISO = 560;
-
+    void actualizarAnimacionCenital(qreal deltaTiempo,
+                                    qreal desplazamientoX,
+                                    qreal desplazamientoY);
 };
 
 #endif // JUEGO_H

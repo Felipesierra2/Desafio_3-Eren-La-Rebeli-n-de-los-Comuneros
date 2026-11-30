@@ -14,6 +14,8 @@
 #include <QPushButton>
 #include <QPainter>
 #include <QGraphicsPixmapItem>
+#include <QGraphicsTextItem>
+#include <QFont>
 
 Juego::Juego(Dificultad dificultad, QWidget *parent)
     : QGraphicsView(parent),
@@ -44,6 +46,10 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
         ":/escenarios/Momento_ll/escenarios/muro.png"
         );
 
+    fondoNivel2.load(
+        ":/escenarios/Momento_ll/escenarios/FondoNivel2.png"
+        );
+
     if (texturaMuro.isNull())
         qWarning() << "No se pudo cargar la textura del muro";
 
@@ -53,9 +59,56 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
     if (texturaCaja.isNull())
         qWarning() << "No se pudo cargar la textura de la caja";
 
+    if (fondoNivel2.isNull())
+    {
+        qWarning() << "No se pudo cargar el fondo del nivel 2";
+    }
+    else
+    {
+        fondoNivel2 = fondoNivel2.scaled(
+            ANCHO_VISTA,
+            ALTO_VISTA,
+            Qt::KeepAspectRatioByExpanding,
+            Qt::FastTransformation
+            );
+    }
+
+    texturaBarricada.load(
+        ":/escenarios/Momento_ll/escenarios/BarricadaNivel2.png"
+        );
+
+    texturaMetaNivel2.load(
+        ":/escenarios/Momento_ll/escenarios/EntradaZipaquira.png"
+        );
+
+    if (texturaBarricada.isNull())
+    {
+        qWarning() << "No se pudo cargar la barricada";
+    }
+    else
+    {
+        texturaBarricada = texturaBarricada.scaledToHeight(
+            35, Qt::FastTransformation
+            );
+    }
+
+    if (texturaMetaNivel2.isNull())
+    {
+        qWarning() << "No se pudo cargar la entrada a Zipaquira";
+    }
+    else
+    {
+        texturaMetaNivel2 = texturaMetaNivel2.scaled(
+            120, 40,
+            Qt::KeepAspectRatio,
+            Qt::FastTransformation
+            );
+    }
+
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
+    cargarSpritesCenitales();
     construirNivelActual();
     actualizarCamara();
 
@@ -70,6 +123,10 @@ Juego::Juego(Dificultad dificultad, QWidget *parent)
             this, &Juego::actualizarJuego);
 
     reloj.start();
+
+    if (nivelActual == 2)
+        relojNivel2.start();
+
     temporizador->start(16);
 }
 
@@ -93,10 +150,24 @@ void Juego::keyPressEvent(QKeyEvent *event)
 
     case Qt::Key_Up:
     case Qt::Key_W:
-        jugador->saltar();
+        if (nivelActual == 1)
+            jugador->saltar();
+        else
+            arribaPresionada = true;
+
+        break;
+
+    case Qt::Key_Down:
+    case Qt::Key_S:
+        if (nivelActual == 2)
+            abajoPresionada = true;
+
         break;
 
     case Qt::Key_Space:
+        if (nivelActual != 1)
+            break;
+
         if (partidaTerminada ||
             nivelCompletado ||
             jugador->estaDerrotado())
@@ -111,7 +182,7 @@ void Juego::keyPressEvent(QKeyEvent *event)
         break;
 
     case Qt::Key_E:
-        if (!event->isAutoRepeat())
+        if (nivelActual == 1)
             interactuarConGalan();
 
         break;
@@ -141,6 +212,15 @@ void Juego::keyReleaseEvent(QKeyEvent *event)
     case Qt::Key_D:
         derechaPresionada = false;
         break;
+    case Qt::Key_Up:
+    case Qt::Key_W:
+        arribaPresionada = false;
+        break;
+
+    case Qt::Key_Down:
+    case Qt::Key_S:
+        abajoPresionada = false;
+        break;
 
     default:
         QGraphicsView::keyReleaseEvent(event);
@@ -156,6 +236,20 @@ void Juego::actualizarJuego()
 
     deltaTiempo = qMin(deltaTiempo, 0.05);
 
+    switch (nivelActual)
+    {
+    case 1:
+        actualizarNivel1(deltaTiempo);
+        break;
+
+    case 2:
+        actualizarNivel2(deltaTiempo);
+        break;
+    }
+}
+
+void Juego::actualizarNivel1(qreal deltaTiempo)
+{
     if (plataformaMovil)
         plataformaMovil->actualizar(deltaTiempo);
 
@@ -393,8 +487,172 @@ void Juego::construirZonaEncuentro()
     escena->addItem(galan);
 }
 
+void Juego::construirNivel2(){
+    escena->setSceneRect(0, 0, ANCHO_VISTA, ALTO_VISTA);
+
+    resetTransform();
+
+    tiempoRestante = DURACION_NIVEL2;
+
+    jugadorCenital = escena->addRect(
+        0, 0, 30, 30,
+        QPen(Qt::NoPen),
+        QBrush(QColor(60, 130, 220))
+        );
+
+    jugadorCenital->setPos(
+        ANCHO_VISTA / 2.0 - 15,
+        ALTO_VISTA - 60
+        );
+
+    filaCenital = 0;
+    fotogramaCenital = 0;
+    tiempoAnimacionCenital = 0;
+
+    if (!fotogramasCenitales[0][0].isNull())
+    {
+        imagenJugadorCenital = new QGraphicsPixmapItem(
+            fotogramasCenitales[0][0],
+            jugadorCenital
+            );
+
+        imagenJugadorCenital->setPos(
+            (jugadorCenital->rect().width()
+             - LADO_SPRITE_CENITAL) / 2.0,
+
+            (jugadorCenital->rect().height()
+             - LADO_SPRITE_CENITAL) / 2.0
+            );
+
+        jugadorCenital->setBrush(QBrush(Qt::NoBrush));
+    }
+
+    jugadorCenital->setZValue(10);
+
+    metaNivel2 = escena->addRect(
+        0, 0, 120, 40,
+        QPen(Qt::NoPen),
+        QBrush(QColor(60, 180, 90))
+        );
+
+    metaNivel2->setPos(
+        ANCHO_VISTA / 2.0 - 60,
+        20
+        );
+
+    if (!texturaMetaNivel2.isNull())
+    {
+        QGraphicsPixmapItem* imagenMeta =
+            new QGraphicsPixmapItem(
+                texturaMetaNivel2,
+                metaNivel2
+                );
+
+        imagenMeta->setPos(
+            (metaNivel2->rect().width()
+             - texturaMetaNivel2.width()) / 2.0,
+
+            (metaNivel2->rect().height()
+             - texturaMetaNivel2.height()) / 2.0
+            );
+
+        metaNivel2->setBrush(QBrush(Qt::NoBrush));
+    }
+
+    textoTiempo = escena->addText(
+        QString("Tiempo: %1 s").arg(qCeil(tiempoRestante))
+        );
+
+    textoTiempo->setDefaultTextColor(Qt::white);
+    textoTiempo->setFont(QFont("Arial", 16, QFont::Bold));
+    textoTiempo->setPos(10, 10);
+    textoTiempo->setZValue(100);
+
+    crearColumna(0, 430, 560, 35);
+
+    crearColumna(240, 320, 560, 35);
+
+    crearColumna(0, 210, 560, 35);
+
+    crearColumna(240, 100, 560, 35);
+
+    crearObstaculoMovil(380, 380, 45, 25, 20, 2.0);
+
+    crearObstaculoMovil(300, 270, 45, 25, 20, 2.8);
+
+    crearObstaculoMovil(440, 160, 45, 25, 20, 1.5);
+
+    actualizarCamara();
+}
+
+void Juego::actualizarNivel2(qreal deltaTiempo)
+{
+    tiempoRestante = qMax(
+        0.0,
+        DURACION_NIVEL2 - relojNivel2.elapsed() / 1000.0
+        );
+
+    const int segundos = qCeil(tiempoRestante);
+
+    const QString texto =
+        QString("Tiempo: %1 s").arg(segundos);
+
+    if (textoTiempo->toPlainText() != texto)
+        textoTiempo->setPlainText(texto);
+
+    if (tiempoRestante <= 10)
+        textoTiempo->setDefaultTextColor(Qt::red);
+
+    if (tiempoRestante <= 0)
+    {
+        gestionarDerrota();
+        return;
+    }
+
+    const QPointF posicionAnterior =
+        jugadorCenital->pos();
+
+    actualizarMovimientoCenital(deltaTiempo);
+
+    const QPointF desplazamientoReal =
+        jugadorCenital->pos() - posicionAnterior;
+
+    actualizarAnimacionCenital(
+        deltaTiempo,
+        desplazamientoReal.x(),
+        desplazamientoReal.y()
+        );
+
+    actualizarObstaculosMoviles(deltaTiempo);
+
+    for (PlataformaMovil* obstaculo : obstaculosMoviles)
+    {
+        if (jugadorCenital->collidesWithItem(obstaculo))
+        {
+            gestionarDerrota();
+            return;
+        }
+    }
+
+    if (jugadorCenital->collidesWithItem(metaNivel2))
+    {
+        completarNivel();
+        return;
+    }
+}
+
 void Juego::actualizarCamara()
 {
+    if (nivelActual == 2)
+    {
+        fitInView(escena->sceneRect(),
+                  Qt::KeepAspectRatio);
+        return;
+    }
+
+    if (!jugador)
+        return;
+
     const qreal alturaVisible =
         viewport()->height() / transform().m22();
 
@@ -435,6 +693,38 @@ void Juego::crearColumna(qreal x, qreal y,
         QPen(Qt::NoPen),
         QBrush(QColor(130, 130, 130))
         );
+
+    if (nivelActual == 2)
+    {
+        if (!texturaBarricada.isNull())
+        {
+            QPixmap imagenMuro(qRound(ancho), qRound(alto));
+            imagenMuro.fill(Qt::transparent);
+
+            QPainter pintor(&imagenMuro);
+
+            pintor.drawTiledPixmap(
+                imagenMuro.rect(),
+                texturaBarricada
+                );
+
+            pintor.end();
+
+            QGraphicsPixmapItem* imagen =
+                new QGraphicsPixmapItem(imagenMuro, columna);
+
+            imagen->setPos(x, y);
+
+            columna->setBrush(QBrush(Qt::NoBrush));
+        }
+        else
+        {
+            columna->setBrush(QBrush(QColor(110, 90, 65)));
+        }
+
+        columnas.push_back(columna);
+        return;
+    }
 
     const QPixmap& textura =
         (ancho <= 40 && alto <= 40)
@@ -515,9 +805,26 @@ void Juego::interactuarConGalan()
     completarNivel();
 }
 
+bool Juego::hayColisionCenital(qreal x, qreal y) const
+{
+    const QRectF cuerpo(
+        x, y,
+        jugadorCenital->rect().width(),
+        jugadorCenital->rect().height()
+        );
+
+    for (const QGraphicsRectItem* columna : columnas)
+    {
+        if (cuerpo.intersects(columna->sceneBoundingRect()))
+            return true;
+    }
+
+    return false;
+}
+
 void Juego::completarNivel()
 {
-    if (nivelCompletado)
+    if (nivelCompletado || partidaTerminada)
         return;
 
     nivelCompletado = true;
@@ -532,14 +839,33 @@ void Juego::completarNivel()
 
     izquierdaPresionada = false;
     derechaPresionada = false;
+    arribaPresionada = false;
+    abajoPresionada = false;
 
-    QMessageBox::information(
-        this,
-        "Nivel completado",
-        "¡El grito de la libertad!\n\n"
-        "Has conseguido reunirte con José Antonio Galán.\n\n"
-        "Próximo destino: Zipaquirá."
-        );
+    if (nivelActual == 1)
+    {
+        QMessageBox::information(
+            this,
+            "Nivel completado",
+            "¡El grito de la libertad!\n\n"
+            "Has conseguido reunirte con José Antonio Galán.\n\n"
+            "Próximo destino: Zipaquirá."
+            );
+
+        avanzarNivel();
+    }
+    else if (nivelActual == 2)
+    {
+        QMessageBox::information(
+            this,
+            "¡Victoria!",
+            "Has conseguido llegar a Zipaquirá.\n\n"
+            "¡La lucha por la libertad continúa!\n\n"
+            "Has completado el videojuego."
+            );
+
+        window()->close();
+    }
 }
 
 void Juego::gestionarDerrota()
@@ -564,10 +890,30 @@ void Juego::gestionarDerrota()
 
     mensaje.setWindowTitle("Has sido derrotado");
 
-    mensaje.setText(
-        "Eren ha caído en combate.\n\n"
-        "La lucha por la libertad aún no termina."
-        );
+    if (nivelActual == 1)
+    {
+        mensaje.setText(
+            "Eren ha caído en combate.\n\n"
+            "La lucha por la libertad aún no termina."
+            );
+    }
+    else
+    {
+        if (tiempoRestante <= 0)
+        {
+            mensaje.setText(
+                "¡Se ha agotado el tiempo!\n\n"
+                "No conseguiste llegar a Zipaquirá."
+                );
+        }
+        else
+        {
+            mensaje.setText(
+                "¡Eren ha sido interceptado!\n\n"
+                "Debes esquivar los obstáculos."
+                );
+        }
+    }
 
     QPushButton* botonReintentar = mensaje.addButton(
         "Reintentar",
@@ -597,8 +943,11 @@ void Juego::limpiarNivel()
 
     izquierdaPresionada = false;
     derechaPresionada = false;
+    arribaPresionada = false;
+    abajoPresionada = false;
 
     escena->clear();
+    obstaculosMoviles.clear();
 
     soldados.clear();
     proyectiles.clear();
@@ -608,11 +957,21 @@ void Juego::limpiarNivel()
     jugador = nullptr;
     plataformaMovil = nullptr;
     galan = nullptr;
+
+    jugadorCenital = nullptr;
+    imagenJugadorCenital = nullptr;
+    metaNivel2 = nullptr;
+    textoTiempo = nullptr;
+
+    tiempoRestante = 0;
+
     estadoEmboscada = EstadoEmboscada::ESPERANDO;
 }
 
 void Juego::reiniciarNivel()
 {
+    gestorAudio.detenerMusica();
+
     limpiarNivel();
 
     nivelCompletado = false;
@@ -622,14 +981,20 @@ void Juego::reiniciarNivel()
 
     actualizarCamara();
 
-    gestorAudio.reproducirMusica(
-        QUrl("qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3")
-        );
+    if (nivelActual == 1)
+    {
+        gestorAudio.reproducirMusica(
+            QUrl("qrc:/sonidos/Momento_ll/sonidos/FondoNivel1.mp3")
+            );
+    }
 
     setFocus();
 
     reloj.restart();
     temporizador->start();
+
+    if (nivelActual == 2)
+        relojNivel2.start();
 }
 
 void Juego::construirNivelActual()
@@ -638,6 +1003,10 @@ void Juego::construirNivelActual()
     {
     case 1:
         construirNivel1();
+        break;
+
+    case 2:
+        construirNivel2();
         break;
     }
 }
@@ -784,7 +1153,39 @@ void Juego::generarOleada(int cantidadCuerpoACuerpo,
 void Juego::drawBackground(QPainter* painter,
                            const QRectF& rect)
 {
-    if (nivelActual != 1 || fondoNivel1.isNull())
+    if (nivelActual == 2)
+    {
+        QGraphicsView::drawBackground(painter, rect);
+
+        if (fondoNivel2.isNull())
+            return;
+
+        painter->save();
+
+        painter->setRenderHint(
+            QPainter::SmoothPixmapTransform, false
+            );
+
+        const QRectF destino = escena->sceneRect();
+
+        const QRectF origen(
+            (fondoNivel2.width() - ANCHO_VISTA) / 2.0,
+            (fondoNivel2.height() - ALTO_VISTA) / 2.0,
+            ANCHO_VISTA,
+            ALTO_VISTA
+            );
+
+        painter->drawPixmap(
+            destino,
+            fondoNivel2,
+            origen
+            );
+
+        painter->restore();
+        return;
+    }
+
+    if (fondoNivel1.isNull())
     {
         QGraphicsView::drawBackground(painter, rect);
         return;
@@ -805,3 +1206,181 @@ void Juego::drawBackground(QPainter* painter,
     painter->restore();
 }
 
+void Juego::actualizarMovimientoCenital(qreal deltaTiempo)
+{
+    if (!jugadorCenital)
+        return;
+
+    qreal direccionX = 0;
+    qreal direccionY = 0;
+
+    if (izquierdaPresionada)
+        direccionX -= 1;
+
+    if (derechaPresionada)
+        direccionX += 1;
+
+    if (arribaPresionada)
+        direccionY -= 1;
+
+    if (abajoPresionada)
+        direccionY += 1;
+
+    if (direccionX == 0 && direccionY == 0)
+        return;
+
+    const qreal magnitud = qSqrt(
+        direccionX * direccionX +
+        direccionY * direccionY
+        );
+
+    direccionX /= magnitud;
+    direccionY /= magnitud;
+
+    const qreal desplazamiento =
+        VELOCIDAD_CENITAL * deltaTiempo;
+
+    const QRectF limites = escena->sceneRect();
+
+    const qreal nuevaX = qBound(
+        limites.left(),
+        jugadorCenital->x() + direccionX * desplazamiento,
+        limites.right() - jugadorCenital->rect().width()
+        );
+
+    const qreal nuevaY = qBound(
+        limites.top(),
+        jugadorCenital->y() + direccionY * desplazamiento,
+        limites.bottom() - jugadorCenital->rect().height()
+        );
+
+    if (!hayColisionCenital(nuevaX, jugadorCenital->y()))
+        jugadorCenital->setX(nuevaX);
+
+    if (!hayColisionCenital(jugadorCenital->x(), nuevaY))
+        jugadorCenital->setY(nuevaY);
+}
+
+void Juego::avanzarNivel()
+{
+    if (nivelActual != 1)
+        return;
+
+    nivelActual = 2;
+
+    reiniciarNivel();
+}
+
+void Juego::crearObstaculoMovil(qreal x, qreal y,
+                                qreal ancho, qreal alto,
+                                qreal amplitud, qreal periodo)
+{
+    PlataformaMovil* obstaculo = new PlataformaMovil(
+        x, y, ancho, alto,
+        amplitud, periodo, false
+        );
+
+    escena->addItem(obstaculo);
+    obstaculosMoviles.push_back(obstaculo);
+}
+
+void Juego::actualizarObstaculosMoviles(qreal deltaTiempo)
+{
+    for (PlataformaMovil* obstaculo : obstaculosMoviles)
+    {
+        obstaculo->actualizar(deltaTiempo);
+    }
+}
+
+void Juego::cargarSpritesCenitales()
+{
+    const QPixmap sprites(
+        ":/sprites/Momento_ll/sprites/ErenCenital.png"
+        );
+
+    if (sprites.width() != TAM_FRAME_CENITAL * 4 ||
+        sprites.height() != TAM_FRAME_CENITAL * 4)
+    {
+        qWarning() << "Hoja de sprites cenitales invalida";
+        return;
+    }
+
+    for (int fila = 0; fila < 4; ++fila)
+    {
+        for (int columna = 0; columna < 4; ++columna)
+        {
+            fotogramasCenitales[fila][columna] =
+                sprites.copy(
+                           columna * TAM_FRAME_CENITAL,
+                           fila * TAM_FRAME_CENITAL,
+                           TAM_FRAME_CENITAL,
+                           TAM_FRAME_CENITAL
+                           ).scaled(
+                        LADO_SPRITE_CENITAL,
+                        LADO_SPRITE_CENITAL,
+                        Qt::KeepAspectRatio,
+                        Qt::FastTransformation
+                        );
+        }
+    }
+}
+
+void Juego::actualizarAnimacionCenital(
+    qreal deltaTiempo,
+    qreal desplazamientoX,
+    qreal desplazamientoY)
+{
+    if (!imagenJugadorCenital)
+        return;
+
+    const int filaAnterior = filaCenital;
+    const int fotogramaAnterior = fotogramaCenital;
+
+    const bool caminando =
+        desplazamientoX != 0 ||
+        desplazamientoY != 0;
+
+    if (!caminando)
+    {
+        fotogramaCenital = 0;
+        tiempoAnimacionCenital = 0;
+    }
+    else
+    {
+        if (qAbs(desplazamientoX) >=
+            qAbs(desplazamientoY))
+        {
+            filaCenital =
+                desplazamientoX < 0 ? 1 : 2;
+        }
+        else
+        {
+            filaCenital =
+                desplazamientoY < 0 ? 3 : 0;
+        }
+
+        if (fotogramaCenital == 0)
+            fotogramaCenital = 1;
+
+        tiempoAnimacionCenital += deltaTiempo;
+
+        if (tiempoAnimacionCenital >=
+            DURACION_FRAME_CENITAL)
+        {
+            tiempoAnimacionCenital -=
+                DURACION_FRAME_CENITAL;
+
+            fotogramaCenital =
+                fotogramaCenital % 3 + 1;
+        }
+    }
+
+    if (filaAnterior != filaCenital ||
+        fotogramaAnterior != fotogramaCenital)
+    {
+        imagenJugadorCenital->setPixmap(
+            fotogramasCenitales
+                [filaCenital][fotogramaCenital]
+            );
+    }
+}
