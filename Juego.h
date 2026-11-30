@@ -57,13 +57,14 @@ private:
     bool abajoPresionada = false;
     bool hayColisionCenital(qreal x, qreal y) const;
 
+
     QPixmap fondoNivel1;
     QPixmap fondoNivel2;
     QPixmap texturaCaja;
     QPixmap texturaMuro;
     QPixmap texturaBarricada;
-    QPixmap fotogramasCenitales[4][4];
     QPixmap texturaMetaNivel2;
+    QPixmap fotogramasCenitales[4][4];
 
     QGraphicsRectItem* jugadorCenital = nullptr;
     QGraphicsRectItem* metaNivel2 = nullptr;

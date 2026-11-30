@@ -512,21 +512,12 @@ void Juego::construirNivel2(){
     if (!fotogramasCenitales[0][0].isNull())
     {
         imagenJugadorCenital = new QGraphicsPixmapItem(
-            fotogramasCenitales[0][0],
-            jugadorCenital
-            );
-
+            fotogramasCenitales[0][0], jugadorCenital);
         imagenJugadorCenital->setPos(
-            (jugadorCenital->rect().width()
-             - LADO_SPRITE_CENITAL) / 2.0,
-
-            (jugadorCenital->rect().height()
-             - LADO_SPRITE_CENITAL) / 2.0
-            );
-
+            (jugadorCenital->rect().width() - LADO_SPRITE_CENITAL) / 2.0,
+            (jugadorCenital->rect().height() - LADO_SPRITE_CENITAL) / 2.0);
         jugadorCenital->setBrush(QBrush(Qt::NoBrush));
     }
-
     jugadorCenital->setZValue(10);
 
     metaNivel2 = escena->addRect(
@@ -542,20 +533,11 @@ void Juego::construirNivel2(){
 
     if (!texturaMetaNivel2.isNull())
     {
-        QGraphicsPixmapItem* imagenMeta =
-            new QGraphicsPixmapItem(
-                texturaMetaNivel2,
-                metaNivel2
-                );
-
+        QGraphicsPixmapItem* imagenMeta = new QGraphicsPixmapItem(
+            texturaMetaNivel2, metaNivel2);
         imagenMeta->setPos(
-            (metaNivel2->rect().width()
-             - texturaMetaNivel2.width()) / 2.0,
-
-            (metaNivel2->rect().height()
-             - texturaMetaNivel2.height()) / 2.0
-            );
-
+            (metaNivel2->rect().width() - texturaMetaNivel2.width()) / 2.0,
+            (metaNivel2->rect().height() - texturaMetaNivel2.height()) / 2.0);
         metaNivel2->setBrush(QBrush(Qt::NoBrush));
     }
 
@@ -609,20 +591,10 @@ void Juego::actualizarNivel2(qreal deltaTiempo)
         return;
     }
 
-    const QPointF posicionAnterior =
-        jugadorCenital->pos();
-
+    const QPointF posicionAnterior = jugadorCenital->pos();
     actualizarMovimientoCenital(deltaTiempo);
-
-    const QPointF desplazamientoReal =
-        jugadorCenital->pos() - posicionAnterior;
-
-    actualizarAnimacionCenital(
-        deltaTiempo,
-        desplazamientoReal.x(),
-        desplazamientoReal.y()
-        );
-
+    const QPointF desplazamientoReal = jugadorCenital->pos() - posicionAnterior;
+    actualizarAnimacionCenital(deltaTiempo, desplazamientoReal.x(), desplazamientoReal.y());
     actualizarObstaculosMoviles(deltaTiempo);
 
     for (PlataformaMovil* obstaculo : obstaculosMoviles)
@@ -1284,14 +1256,6 @@ void Juego::crearObstaculoMovil(qreal x, qreal y,
     obstaculosMoviles.push_back(obstaculo);
 }
 
-void Juego::actualizarObstaculosMoviles(qreal deltaTiempo)
-{
-    for (PlataformaMovil* obstaculo : obstaculosMoviles)
-    {
-        obstaculo->actualizar(deltaTiempo);
-    }
-}
-
 void Juego::cargarSpritesCenitales()
 {
     const QPixmap sprites(
@@ -1382,5 +1346,13 @@ void Juego::actualizarAnimacionCenital(
             fotogramasCenitales
                 [filaCenital][fotogramaCenital]
             );
+    }
+}
+
+void Juego::actualizarObstaculosMoviles(qreal deltaTiempo)
+{
+    for (PlataformaMovil* obstaculo : obstaculosMoviles)
+    {
+        obstaculo->actualizar(deltaTiempo);
     }
 }
